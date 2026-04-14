@@ -3,16 +3,16 @@
 > CMPE 202 - Spring 2026 | Section 48/49
 
 ## Team Name
-**cmpe202-4849-spring2026-[YOUR_TEAM_NAME]**
+**cmpe202-4849-spring2026-ScrumSpartans**
 
 ## Team Members & Areas of Contribution
 
 | Member | Component Ownership | Key Contributions |
 |--------|-------------------|-------------------|
-| Member 1 | **User Auth & Admin Module** | Authentication APIs, Role-based access, Admin dashboard UI |
-| Member 2 | **Event Management** | Event CRUD APIs, Event creation/edit UI, Image uploads |
-| Member 3 | **Ticketing & Registration** | Ticket booking APIs, Checkout flow, RSVP tracking UI |
-| Member 4 | **Discovery & Notifications** | Search/Filter APIs, Event discovery UI, Email notifications, Calendar integration |
+| Jaya | **User Auth & Admin Module** | Authentication APIs, Role-based access, Admin dashboard UI |
+| Jaya | **Event Management** | Event CRUD APIs, Event creation/edit UI, Image uploads |
+| Aniket | **Ticketing & Registration** | Ticket booking APIs, Checkout flow, RSVP tracking UI |
+| Abhishek | **Discovery & Notifications** | Search/Filter APIs, Event discovery UI, Email notifications, Calendar integration |
 
 > _Update the table above with actual names and responsibilities._
 

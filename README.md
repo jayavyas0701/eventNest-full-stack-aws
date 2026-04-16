@@ -9,8 +9,8 @@
 
 | Member | Component Ownership | Key Contributions |
 |--------|-------------------|-------------------|
-| Jaya | **User Auth & Admin Module** | Authentication APIs, Role-based access, Admin dashboard UI |
-| Jaya | **Event Management** | Event CRUD APIs, Event creation/edit UI, Image uploads |
+| Jaya Vyas | **User Auth & Admin Module** | Authentication APIs, Role-based access, Admin dashboard UI |
+| Jaya Vyas| **Event Management** | Event CRUD APIs, Event creation/edit UI, Image uploads |
 | Aniket | **Ticketing & Registration** | Ticket booking APIs, Checkout flow, RSVP tracking UI |
 | Abhishek | **Discovery & Notifications** | Search/Filter APIs, Event discovery UI, Email notifications, Calendar integration |
 

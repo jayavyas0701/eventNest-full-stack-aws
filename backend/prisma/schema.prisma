@@ -1,5 +1,6 @@
 // prisma/schema.prisma
 // EventNest — Database Schema
+//scum sparatans
 
 datasource db {
   provider = "postgresql"

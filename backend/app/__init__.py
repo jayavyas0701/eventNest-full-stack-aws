@@ -20,6 +20,22 @@ def create_app(config_name=None):
     CORS(app, resources={r"/api/*": {"origins": app.config["FRONTEND_URL"]}})
     jwt.init_app(app)
 
+    @jwt.unauthorized_loader
+    def missing_token(message):
+        return {"error": "Unauthorized", "message": message}, 401
+
+    @jwt.invalid_token_loader
+    def invalid_token(message):
+        return {"error": "Unauthorized", "message": message}, 401
+
+    @jwt.expired_token_loader
+    def expired_token(_jwt_header, _jwt_payload):
+        return {"error": "Unauthorized", "message": "Token has expired"}, 401
+
+    @jwt.revoked_token_loader
+    def revoked_token(_jwt_header, _jwt_payload):
+        return {"error": "Unauthorized", "message": "Token has been revoked"}, 401
+
     # Register blueprints
     from app.routes.auth import auth_bp
     from app.routes.events import events_bp

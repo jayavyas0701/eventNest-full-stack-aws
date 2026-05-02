@@ -16,6 +16,7 @@ const registering = ref(false)
 const ticketCount = ref(1)
 const registerError = ref('')
 const registerSuccess = ref(false)
+const registration = ref(null)
 
 const formattedStart = computed(() => event.value ? dayjs(event.value.start_date).format('dddd, MMMM D, YYYY · h:mm A') : '')
 const formattedEnd = computed(() => event.value ? dayjs(event.value.end_date).format('h:mm A') : '')
@@ -44,7 +45,8 @@ async function handleRegister() {
   registering.value = true
   registerError.value = ''
   try {
-    await eventsStore.registerForEvent(event.value.id, ticketCount.value)
+    const data = await eventsStore.registerForEvent(event.value.id, ticketCount.value)
+    registration.value = data.registration
     registerSuccess.value = true
   } catch (err) {
     registerError.value = err.response?.data?.message || 'Registration failed'
@@ -154,7 +156,10 @@ onMounted(async () => {
             </div>
 
             <div v-if="registerSuccess" class="bg-green-50 border border-green-200 rounded-lg p-4 text-sm text-green-800">
-              🎉 You're registered! Check your email for confirmation.
+              <p class="font-medium">You're registered.</p>
+              <p v-if="registration?.ticket_code" class="mt-1">
+                Ticket code: <span class="font-mono font-semibold">{{ registration.ticket_code }}</span>
+              </p>
               <a :href="googleCalendarUrl" target="_blank" class="block mt-2 text-primary-600 underline">
                 Add to Google Calendar
               </a>

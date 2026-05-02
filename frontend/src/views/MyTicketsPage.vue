@@ -48,6 +48,9 @@ async function cancelRegistration(regId) {
             <span :class="ticket.status === 'CONFIRMED' ? 'badge-green' : 'badge-red'">{{ ticket.status }}</span>
             <span class="text-xs text-gray-400">{{ ticket.ticket_count }} ticket(s)</span>
           </div>
+          <p v-if="ticket.ticket_code" class="text-xs text-gray-500 mt-2">
+            Ticket code: <span class="font-mono font-semibold text-gray-700">{{ ticket.ticket_code }}</span>
+          </p>
         </div>
         <div class="flex items-center">
           <button v-if="ticket.status === 'CONFIRMED'" @click="cancelRegistration(ticket.registration_id)" class="text-sm text-red-600 hover:underline">

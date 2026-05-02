@@ -8,6 +8,11 @@ from app.utils.validators import validate_request, RegistrationSchema
 registrations_bp = Blueprint("registrations", __name__)
 
 
+def ticket_code(registration_id: str) -> str:
+    """Create a short demo-friendly ticket code from the registration id."""
+    return f"EVN-{registration_id[:8].upper()}"
+
+
 @registrations_bp.route("", methods=["POST"])
 @jwt_required()
 @validate_request(RegistrationSchema)
@@ -67,6 +72,7 @@ def register_for_event(data):
         "message": "Registration successful",
         "registration": {
             "id": reg.id,
+            "ticket_code": ticket_code(reg.id),
             "event_id": reg.eventId,
             "ticket_count": reg.ticketCount,
             "total_price": reg.totalPrice,
@@ -114,6 +120,7 @@ def my_tickets():
     return jsonify({
         "tickets": [{
             "registration_id": r.id,
+            "ticket_code": ticket_code(r.id),
             "status": r.status,
             "ticket_count": r.ticketCount,
             "total_price": r.totalPrice,

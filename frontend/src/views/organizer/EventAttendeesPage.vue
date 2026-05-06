@@ -15,12 +15,27 @@ onMounted(async () => {
     loading.value = false
   }
 })
+
+async function sendReminders() {
+  if (!confirm("Send reminder notifications to all confirmed attendees?")) return;
+  try {
+    await api.post(`/notifications/events/${props.id}/remind`);
+    alert("Reminders sent successfully!");
+  } catch (e) {
+    alert("Failed to send reminders. Please try again.");
+  }
+}
 </script>
 
 <template>
   <div class="max-w-4xl mx-auto px-4 py-8">
     <RouterLink to="/organizer/events" class="text-sm text-gray-500 hover:text-primary-600 mb-4 inline-block">← Back to My Events</RouterLink>
-    <h1 class="font-display text-3xl font-bold mb-6">Attendee List</h1>
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="font-display text-3xl font-bold">Attendee List</h1>
+      <button @click="sendReminders" class="bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700 font-medium text-sm transition-colors">
+        Send Reminders
+      </button>
+    </div>
     <div v-if="loading" class="text-center py-16 text-gray-400">Loading...</div>
     <div v-else-if="attendees.length === 0" class="text-center py-16 text-gray-400">No registrations yet.</div>
     <div v-else class="overflow-x-auto">

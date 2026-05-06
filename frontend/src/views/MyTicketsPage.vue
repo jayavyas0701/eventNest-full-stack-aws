@@ -22,6 +22,21 @@ async function cancelRegistration(regId) {
   await api.delete(`/registrations/${regId}`)
   tickets.value = tickets.value.map(t => t.registration_id === regId ? { ...t, status: 'CANCELLED' } : t)
 }
+
+function calendarUrl(ticket) {
+  const fmt = (d) => new Date(d).toISOString()
+    .replace(/[-:]/g, "").split(".")[0] + "Z";
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: ticket.event.title,
+    dates: `${fmt(ticket.event.start_date)}/${fmt(ticket.event.end_date)}`,
+    details: `Your ticket code: ${ticket.ticket_code}`,
+    location: ticket.event.is_online
+      ? (ticket.event.online_url ?? "Online")
+      : `${ticket.event.venue_name ?? ""}, ${ticket.event.city ?? ""}`.trim(),
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
 </script>
 
 <template>
@@ -48,8 +63,14 @@ async function cancelRegistration(regId) {
             <span :class="ticket.status === 'CONFIRMED' ? 'badge-green' : 'badge-red'">{{ ticket.status }}</span>
             <span class="text-xs text-gray-400">{{ ticket.ticket_count }} ticket(s)</span>
           </div>
+          <p v-if="ticket.ticket_code" class="text-xs text-gray-500 mt-2">
+            Ticket code: <span class="font-mono font-semibold text-gray-700">{{ ticket.ticket_code }}</span>
+          </p>
         </div>
-        <div class="flex items-center">
+        <div class="flex items-center gap-4">
+          <a v-if="ticket.status === 'CONFIRMED'" :href="calendarUrl(ticket)" target="_blank" rel="noopener noreferrer" class="text-sm text-primary-600 hover:underline">
+            📅 Add to Calendar
+          </a>
           <button v-if="ticket.status === 'CONFIRMED'" @click="cancelRegistration(ticket.registration_id)" class="text-sm text-red-600 hover:underline">
             Cancel
           </button>

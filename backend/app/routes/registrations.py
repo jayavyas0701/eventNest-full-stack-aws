@@ -4,8 +4,14 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from app.utils.async_helper import get_db, run_async
 from app.utils.validators import validate_request, RegistrationSchema
+from app.services import email_service
 
 registrations_bp = Blueprint("registrations", __name__)
+
+
+def ticket_code(registration_id: str) -> str:
+    """Create a short demo-friendly ticket code from the registration id."""
+    return f"EVN-{registration_id[:8].upper()}"
 
 
 @registrations_bp.route("", methods=["POST"])
@@ -61,12 +67,33 @@ def register_for_event(data):
             "status": "CONFIRMED",
         }))
 
-    # TODO: Send confirmation email via notification service
+    user_obj = run_async(db.user.find_unique(where={"id": user_id}))
+    try:
+        email_service.send_registration_confirmation(
+            user_email=user_obj.email,
+            user_name=user_obj.firstName,
+            event_title=event.title,
+            event_date=event.startDate.strftime('%B %d, %Y at %I:%M %p')
+        )
+    except Exception:
+        pass  # Email failure must never break registration
+
+    run_async(db.notification.create(data={
+        "userId": user_id,
+        "eventId": event.id,
+        "type": "CONFIRMATION",
+        "subject": f"Registration confirmed: {event.title}",
+        "body": (
+            f"You're registered! Ticket code: {ticket_code(reg.id)}. "
+            f"Tickets: {reg.ticketCount}."
+        ),
+    }))
 
     return jsonify({
         "message": "Registration successful",
         "registration": {
             "id": reg.id,
+            "ticket_code": ticket_code(reg.id),
             "event_id": reg.eventId,
             "ticket_count": reg.ticketCount,
             "total_price": reg.totalPrice,
@@ -114,6 +141,7 @@ def my_tickets():
     return jsonify({
         "tickets": [{
             "registration_id": r.id,
+            "ticket_code": ticket_code(r.id),
             "status": r.status,
             "ticket_count": r.ticketCount,
             "total_price": r.totalPrice,

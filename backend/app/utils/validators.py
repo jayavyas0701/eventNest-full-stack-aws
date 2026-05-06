@@ -70,6 +70,17 @@ class RegistrationSchema(Schema):
     ticket_count = fields.Int(load_default=1, validate=validate.Range(min=1, max=10))
 
 
+class AdminUserQuerySchema(Schema):
+    page = fields.Int(load_default=1, validate=validate.Range(min=1))
+    per_page = fields.Int(load_default=20, validate=validate.Range(min=1, max=100))
+    role = fields.Str(validate=validate.OneOf(["ATTENDEE", "ORGANIZER", "ADMIN"]))
+    is_active = fields.Bool()
+
+
+class RejectEventSchema(Schema):
+    reason = fields.Str(load_default="No reason provided", validate=validate.Length(max=500))
+
+
 class EventSearchSchema(Schema):
     q = fields.Str()
     category = fields.Str()
@@ -102,6 +113,22 @@ def validate_request(schema_class):
             except ValidationError as err:
                 return jsonify({"error": "Validation Error", "details": err.messages}), 400
             kwargs["data"] = validated
+            return fn(*args, **kwargs)
+        return wrapper
+    return decorator
+
+
+def validate_query(schema_class):
+    """Validate request query parameters against a Marshmallow schema."""
+    def decorator(fn):
+        @wraps(fn)
+        def wrapper(*args, **kwargs):
+            try:
+                schema = schema_class()
+                validated = schema.load(request.args.to_dict())
+            except ValidationError as err:
+                return jsonify({"error": "Validation Error", "details": err.messages}), 400
+            kwargs["params"] = validated
             return fn(*args, **kwargs)
         return wrapper
     return decorator

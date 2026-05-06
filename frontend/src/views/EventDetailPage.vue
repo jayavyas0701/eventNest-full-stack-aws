@@ -1,9 +1,20 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useEventsStore } from '@/stores/events'
 import { useAuthStore } from '@/stores/auth'
 import dayjs from 'dayjs'
+import 'leaflet/dist/leaflet.css'
+import L from 'leaflet'
+import iconUrl from 'leaflet/dist/images/marker-icon.png'
+import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png'
+import shadowUrl from 'leaflet/dist/images/marker-shadow.png'
+
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl,
+  iconUrl,
+  shadowUrl,
+})
 
 const route = useRoute()
 const router = useRouter()
@@ -16,6 +27,7 @@ const registering = ref(false)
 const ticketCount = ref(1)
 const registerError = ref('')
 const registerSuccess = ref(false)
+const registration = ref(null)
 
 const formattedStart = computed(() => event.value ? dayjs(event.value.start_date).format('dddd, MMMM D, YYYY · h:mm A') : '')
 const formattedEnd = computed(() => event.value ? dayjs(event.value.end_date).format('h:mm A') : '')
@@ -44,7 +56,8 @@ async function handleRegister() {
   registering.value = true
   registerError.value = ''
   try {
-    await eventsStore.registerForEvent(event.value.id, ticketCount.value)
+    const data = await eventsStore.registerForEvent(event.value.id, ticketCount.value)
+    registration.value = data.registration
     registerSuccess.value = true
   } catch (err) {
     registerError.value = err.response?.data?.message || 'Registration failed'
@@ -58,6 +71,27 @@ onMounted(async () => {
     event.value = await eventsStore.fetchEvent(route.params.slug)
   } finally {
     loading.value = false
+  }
+})
+
+const mapContainer = ref(null)
+watch(event, async (newEvent) => {
+  if (newEvent && !newEvent.is_online && newEvent.venue_address) {
+    await nextTick()
+    if (mapContainer.value) {
+      // Default to San Francisco if latitude/longitude are not set
+      const lat = newEvent.latitude || 37.7749
+      const lng = newEvent.longitude || -122.4194
+      
+      const map = L.map(mapContainer.value).setView([lat, lng], 13)
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map)
+      
+      L.marker([lat, lng]).addTo(map)
+        .bindPopup(`<b>${newEvent.venue_name || 'Event Venue'}</b><br>${newEvent.venue_address}`)
+        .openPopup()
+    }
   }
 })
 </script>
@@ -112,9 +146,7 @@ onMounted(async () => {
             <div class="bg-gray-100 rounded-xl p-4">
               <p class="font-medium">{{ event.venue_name }}</p>
               <p class="text-sm text-gray-600">{{ event.venue_address }}, {{ event.city }}, {{ event.state }} {{ event.zip_code }}</p>
-              <div class="mt-3 aspect-[16/7] rounded-lg bg-gray-200 flex items-center justify-center text-gray-400 text-sm">
-                <!-- Replace with Leaflet map component -->
-                🗺️ Map integration goes here
+              <div ref="mapContainer" class="mt-3 aspect-[16/7] rounded-lg z-0 relative">
               </div>
             </div>
           </div>
@@ -154,7 +186,10 @@ onMounted(async () => {
             </div>
 
             <div v-if="registerSuccess" class="bg-green-50 border border-green-200 rounded-lg p-4 text-sm text-green-800">
-              🎉 You're registered! Check your email for confirmation.
+              <p class="font-medium">You're registered.</p>
+              <p v-if="registration?.ticket_code" class="mt-1">
+                Ticket code: <span class="font-mono font-semibold">{{ registration.ticket_code }}</span>
+              </p>
               <a :href="googleCalendarUrl" target="_blank" class="block mt-2 text-primary-600 underline">
                 Add to Google Calendar
               </a>

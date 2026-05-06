@@ -29,13 +29,12 @@ services:
       SECRET_KEY: local-dev-secret
       JWT_SECRET_KEY: local-jwt-secret
       FRONTEND_URL: http://localhost:5173
+      GUNICORN_WORKERS: "2"
     depends_on:
       db:
         condition: service_healthy
     volumes:
       - ./backend:/app
-    command: >
-      sh -c "prisma db push && python seed.py && gunicorn --bind 0.0.0.0:5000 --workers 2 --reload run:app"
 
   # ─── Vue.js Frontend ──────────────────────────────────
   frontend:

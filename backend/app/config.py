@@ -27,6 +27,8 @@ class ProductionConfig(Config):
 
 class TestingConfig(Config):
     TESTING = True
+    PROPAGATE_EXCEPTIONS = False
+    JWT_SECRET_KEY = "test-jwt-secret-for-eventnest-2026"
 
 
 config_by_name = {

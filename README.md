@@ -1,4 +1,4 @@
-# 🎫 EventNest — An EventBrite-Like Event Management Platform
+# 🎫 EventNest - An EventBrite-Like Event Management Platform
 
 > CMPE 202 - Spring 2026 | Section 48/49
 

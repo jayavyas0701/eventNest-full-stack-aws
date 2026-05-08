@@ -272,4 +272,12 @@ If create fails, use the console: **VPC → Your VPCs → Actions → Create def
 
 ### RDS: `Input can't contain control characters`
 
-Older script versions used a base64 master password; RDS rejects some characters. The script now uses **`openssl rand -hex`** (safe). Delete any half-created DB **`eventnest-db`** in RDS console if the first run failed, remove `deploy/aws/.deployment-state`, and rerun.
+Common causes we handle in `setup.sh`:
+
+1. **Master password** passed through the shell — we now write it to a temp file and use **`--master-user-password file:///...`** so nothing injects hidden characters.
+2. **Security group IDs** with stray whitespace — IDs are **trimmed** before calling RDS.
+3. **No DB subnet group for your new default VPC** — we now create **`eventnest-db-subnets`** with two subnets in different AZs and pass **`--db-subnet-group-name`**. Without this, RDS can behave badly in a freshly created default VPC.
+
+If it still fails, run `aws rds create-db-instance ... --debug` and check the request body, or ask in the course Slack with the last 20 lines of output.
+
+Also ensure no stale **`eventnest-db`** exists in the RDS console from an old run; delete it, `rm -f deploy/aws/.deployment-state`, and rerun.

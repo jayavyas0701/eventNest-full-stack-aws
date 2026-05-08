@@ -107,6 +107,10 @@ ensure_sg() {
 ALB_SG=$(ensure_sg "$PROJECT-alb-sg" "EventNest ALB")
 EC2_SG=$(ensure_sg "$PROJECT-ec2-sg" "EventNest backend")
 RDS_SG=$(ensure_sg "$PROJECT-rds-sg" "EventNest database")
+# AWS CLI sometimes picks up stray whitespace; RDS API then reports bogus "control characters"
+ALB_SG=$(printf '%s' "$ALB_SG" | tr -d '\r\n\t ')
+EC2_SG=$(printf '%s' "$EC2_SG" | tr -d '\r\n\t ')
+RDS_SG=$(printf '%s' "$RDS_SG" | tr -d '\r\n\t ')
 save "ALB_SG" "$ALB_SG"; save "EC2_SG" "$EC2_SG"; save "RDS_SG" "$RDS_SG"
 
 # Helper: add SG rule, ignore "rule already exists"
@@ -130,13 +134,28 @@ DB_STATUS=$(aws rds describe-db-instances --db-instance-identifier "$DB_ID" \
   --query 'DBInstances[0].DBInstanceStatus' --output text 2>/dev/null || echo "MISSING")
 
 if [ "$DB_STATUS" = "MISSING" ]; then
-  # RDS MasterUserPassword: no control chars; must be 8–128 chars. Prefer Python — reliable on all Mac/Linux.
+  # New default VPCs often lack a usable account "default" DB subnet group. Create one for THIS vpc.
+  DB_SUBNET_NAME="${PROJECT}-db-subnets"
+  if ! aws rds describe-db-subnet-groups --db-subnet-group-name "$DB_SUBNET_NAME" >/dev/null 2>&1; then
+    set -- $(aws ec2 describe-subnets --filters "Name=vpc-id,Values=$VPC_ID" \
+      --query 'Subnets[*].[SubnetId,AvailabilityZone]' --output text \
+      | awk '!az[$2]++ {print $1}' | head -2 | xargs)
+    [ $# -eq 2 ] || fail "Need at least 2 subnets in 2 AZs in VPC $VPC_ID for RDS"
+    aws rds create-db-subnet-group \
+      --db-subnet-group-name "$DB_SUBNET_NAME" \
+      --db-subnet-group-description "EventNest postgres" \
+      --subnet-ids "$1" "$2" >/dev/null
+    ok "Created RDS subnet group: $DB_SUBNET_NAME"
+  else
+    ok "Reusing RDS subnet group: $DB_SUBNET_NAME"
+  fi
+
+  # RDS MasterUserPassword: 8–128 hex chars (safe for URLs). Sent in --cli-input-json from Python (no CLI file:// quirks).
   if command -v python3 >/dev/null 2>&1; then
     DB_PASSWORD=$(python3 -c "import secrets; print(secrets.token_hex(16), end='')")
   else
     DB_PASSWORD=$(openssl rand -hex 16)
   fi
-  # Strip any CR/LF/tab (some environments leak these into variables)
   DB_PASSWORD=$(printf '%s' "$DB_PASSWORD" | tr -d '\r\n\t' | tr -cd '0-9a-fA-F' | cut -c1-32)
   if [ "${#DB_PASSWORD}" -lt 32 ]; then
     fail "Could not generate a 32-char hex RDS password (check python3/openssl)"
@@ -144,20 +163,52 @@ if [ "$DB_STATUS" = "MISSING" ]; then
   save "DB_PASSWORD" "$DB_PASSWORD"
   warn "DB password generated — saved to state file"
 
-  aws rds create-db-instance \
-    --db-instance-identifier "$DB_ID" \
-    --db-instance-class db.t3.micro \
-    --engine postgres \
-    --engine-version 15 \
-    --master-username postgres \
-    --master-user-password "$DB_PASSWORD" \
-    --allocated-storage 20 \
-    --vpc-security-group-ids "$RDS_SG" \
-    --db-name eventnest \
-    --backup-retention-period 1 \
-    --no-multi-az --publicly-accessible \
-    --no-storage-encrypted \
-    >/dev/null
+  PWFILE=$(mktemp "/tmp/${PROJECT}-rds-pw.XXXXXX") || fail "mktemp failed"
+  chmod 600 "$PWFILE"
+  printf '%s' "$DB_PASSWORD" > "$PWFILE"
+
+  # Latest PostgreSQL 15.x offered in this region (plain text filter — works on all AWS CLI versions)
+  ENGINE_VER=$(aws rds describe-db-engine-versions --engine postgres \
+    --query 'DBEngineVersions[].EngineVersion' --output text 2>/dev/null \
+    | tr '\t' '\n' | grep -E '^15\.' | sort -V | tail -1)
+  ENGINE_VER=$(printf '%s' "$ENGINE_VER" | tr -d '\r\n\t ')
+  [ -n "$ENGINE_VER" ] || ENGINE_VER="15"
+
+  # Build request as JSON (avoids CLI "control characters" bugs with file:// on some Mac/AWS CLI combos).
+  # Master user cannot be a PostgreSQL reserved name in some RDS builds — avoid "postgres".
+  MASTER_USER="evtadmin"
+  RDS_JSON=$(mktemp "/tmp/${PROJECT}-rds-cli.XXXXXX") || fail "mktemp failed"
+  python3 - "$RDS_JSON" "$DB_ID" "db.t3.micro" "$ENGINE_VER" "$MASTER_USER" "$PWFILE" \
+    "$DB_SUBNET_NAME" "$RDS_SG" <<'PY'
+import json, sys
+out, db_id, cls, eng, user, pw_path, subnet, sg = sys.argv[1:9]
+pw = open(pw_path).read().strip()
+if not pw.isalnum() or not (8 <= len(pw) <= 128):
+    print("bad password shape", file=sys.stderr)
+    sys.exit(1)
+payload = {
+    "DBInstanceIdentifier": db_id,
+    "DBInstanceClass": cls,
+    "Engine": "postgres",
+    "EngineVersion": eng,
+    "MasterUsername": user,
+    "MasterUserPassword": pw,
+    "AllocatedStorage": 20,
+    "DBSubnetGroupName": subnet,
+    "VpcSecurityGroupIds": [sg],
+    "DBName": "eventnest",
+    "BackupRetentionPeriod": 1,
+    "MultiAZ": False,
+    "PubliclyAccessible": True,
+    "StorageEncrypted": False,
+}
+with open(out, "w") as f:
+    json.dump(payload, f)
+PY
+  rm -f "$PWFILE"
+
+  aws rds create-db-instance --cli-input-json "file://${RDS_JSON}" >/dev/null
+  rm -f "$RDS_JSON"
   ok "RDS create requested — waiting for 'available' (~6-10 min)"
   aws rds wait db-instance-available --db-instance-identifier "$DB_ID"
   ok "RDS available"
@@ -174,7 +225,9 @@ fi
 
 DB_ENDPOINT=$(aws rds describe-db-instances --db-instance-identifier "$DB_ID" \
   --query 'DBInstances[0].Endpoint.Address' --output text)
-DATABASE_URL="postgresql://postgres:$DB_PASSWORD@$DB_ENDPOINT:5432/eventnest"
+DB_MASTER=$(aws rds describe-db-instances --db-instance-identifier "$DB_ID" \
+  --query 'DBInstances[0].MasterUsername' --output text | tr -d '\r\n\t ')
+DATABASE_URL="postgresql://${DB_MASTER}:$DB_PASSWORD@$DB_ENDPOINT:5432/eventnest"
 save "DB_ENDPOINT" "$DB_ENDPOINT"
 save "DATABASE_URL" "$DATABASE_URL"
 ok "DB endpoint: $DB_ENDPOINT"

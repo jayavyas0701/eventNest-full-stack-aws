@@ -3,6 +3,7 @@ from flask import Blueprint, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from app.utils.async_helper import get_db, run_async
+from app.services import email_service
 
 notifications_bp = Blueprint("notifications", __name__)
 
@@ -63,3 +64,54 @@ def mark_all_read():
         data={"isRead": True},
     ))
     return jsonify({"message": "All notifications marked as read"}), 200
+
+
+@notifications_bp.route("/events/<event_id>/remind", methods=["POST"])
+@jwt_required()
+def send_reminders(event_id):
+    """Organizer triggers reminder notifications for all confirmed attendees."""
+    user_id = get_jwt_identity()
+    db = get_db()
+
+    # Verify organizer owns this event
+    event = run_async(db.event.find_unique(where={"id": event_id}))
+    if not event:
+        return jsonify({"error": "Not Found"}), 404
+    if event.organizerId != user_id:
+        return jsonify({"error": "Forbidden", 
+                        "message": "Only the organizer can send reminders"}), 403
+
+    # Get all confirmed registrations with user data
+    registrations = run_async(db.registration.find_many(
+        where={"eventId": event_id, "status": "CONFIRMED"},
+        include={"user": True},
+    ))
+
+    sent_count = 0
+    for reg in registrations:
+        # Create in-app notification
+        run_async(db.notification.create(data={
+            "userId": reg.userId,
+            "eventId": event_id,
+            "type": "REMINDER",
+            "subject": f"Reminder: {event.title} is coming up!",
+            "body": (
+                f"Don't forget! {event.title} starts on "
+                f"{event.startDate.strftime('%B %d, %Y at %I:%M %p')}."
+            ),
+        }))
+        # Send email (non-blocking)
+        try:
+            email_service.send_event_reminder(
+                user_email=reg.user.email,
+                user_name=reg.user.firstName,
+                event_title=event.title,
+                event_date=event.startDate.strftime('%B %d, %Y at %I:%M %p'),
+            )
+        except Exception:
+            pass
+        sent_count += 1
+
+    return jsonify({
+        "message": f"Reminders sent to {sent_count} attendees"
+    }), 200

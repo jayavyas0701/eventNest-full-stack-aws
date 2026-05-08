@@ -64,6 +64,9 @@ async function handleSubmit() {
     const payload = { ...form.value }
     if (payload.start_date) payload.start_date = new Date(payload.start_date).toISOString()
     if (payload.end_date) payload.end_date = new Date(payload.end_date).toISOString()
+    Object.keys(payload).forEach((k) => {
+      if (payload[k] === '' || payload[k] === null) delete payload[k]
+    })
     await eventsStore.updateEvent(props.id, payload)
     router.push({ name: 'OrganizerEvents' })
   } catch (err) {

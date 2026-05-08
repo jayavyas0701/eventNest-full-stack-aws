@@ -1,164 +1,275 @@
-# AWS Deployment Guide
+# EventNest — AWS Deployment Runbook
+
+This is the single source of truth for deploying EventNest to AWS. Every command and config below is rubric-compliant (Auto-Scaled EC2 cluster behind a Load Balancer with managed PostgreSQL) and free-tier friendly.
+
+---
 
 ## Architecture
 
 ```
-Internet
+                                  Route 53 (optional)
+                                         │
+                ┌────────────────────────┴────────────────────────┐
+                │                                                 │
+                ▼                                                 ▼
+      ┌──────────────────────┐                  ┌────────────────────────────┐
+      │  CloudFront (CDN)    │                  │  Application Load Balancer │
+      │   ↓                  │   /api/*  →      │  (HTTPS via CF, HTTP to    │
+      │  S3: eventnest-web   │   forwards to    │   ALB internally)          │
+      │  (Vue dist/)         │   ALB origin     │  health: /api/health       │
+      └──────────────────────┘                  └─────────────┬──────────────┘
+                                                              │
+                                          ┌───────────────────┴──────────────────┐
+                                          ▼                                      ▼
+                                ┌──────────────────┐                  ┌──────────────────┐
+                                │ EC2 t3.micro     │                  │ EC2 t3.micro     │
+                                │ Docker container │                  │ Docker container │
+                                │ Gunicorn :5000   │                  │ Gunicorn :5000   │
+                                └────────┬─────────┘                  └────────┬─────────┘
+                                         └────────────────┬────────────────────┘
+                                                          ▼
+                                            ┌────────────────────────┐
+                                            │ RDS PostgreSQL 15      │
+                                            │ db.t3.micro (Single AZ)│
+                                            └────────────────────────┘
+
+      Auto Scaling Group  min=2 / max=4 / scale on CPU > 70%
+      Image registry: Amazon ECR (eventnest-backend)
+      Secrets: SSM Parameter Store (SecureString)
+```
+
+---
+
+## Prerequisites (one-time)
+
+1. **AWS account** (root: `jayajha0701@gmail.com`, account ID **240378375517**).
+2. **IAM user with admin access** for CLI work — you already have `arn:aws:iam::240378375517:user/jayavyas71`. Create access keys for it (IAM → Users → jayavyas71 → Security credentials → Create access key) and save them to `~/.aws/credentials`:
+   ```bash
+   aws configure
+   # AWS Access Key ID:     <from console>
+   # AWS Secret Access Key: <from console>
+   # Default region:        us-west-2
+   # Default output:        json
+   ```
+3. **Local tools** — `docker`, `aws` CLI, `jq` (recommended), Node 18, Python 3.11.
+4. **AWS Budget alert** — turn on a $1 alert so you're notified the moment anything starts charging:
+   ```bash
+   aws budgets create-budget --account-id 240378375517 --budget '{
+     "BudgetName":"AnyCharge","BudgetLimit":{"Amount":"1","Unit":"USD"},
+     "TimeUnit":"MONTHLY","BudgetType":"COST"}' \
+     --notifications-with-subscribers '[{"Notification":{"NotificationType":"ACTUAL","ComparisonOperator":"GREATER_THAN","Threshold":1,"ThresholdType":"PERCENTAGE"},"Subscribers":[{"SubscriptionType":"EMAIL","Address":"jayajha0701@gmail.com"}]}]'
+   ```
+
+---
+
+## Deploy in one command
+
+From the repo root:
+
+```bash
+chmod +x deploy/aws/setup.sh deploy/aws/teardown.sh
+./deploy/aws/setup.sh
+```
+
+Total time: **~12 minutes** (RDS provisioning is the slow part). The script is idempotent — re-running picks up existing resources, so it's safe to retry if any step fails.
+
+When it finishes you'll see:
+
+```
+✅ Setup complete
+
+  Backend (ALB):  http://eventnest-alb-XXXX.us-west-2.elb.amazonaws.com
+  Health check:   http://eventnest-alb-XXXX.us-west-2.elb.amazonaws.com/api/health
+  S3 frontend:    s3://eventnest-web-240378375517
+  ECR image:      240378375517.dkr.ecr.us-west-2.amazonaws.com/eventnest-backend:latest
+  RDS endpoint:   eventnest-db.XXXX.us-west-2.rds.amazonaws.com
+```
+
+Wait ~3 minutes for ASG instances to register healthy with the ALB, then verify:
+
+```bash
+ALB_DNS=$(aws elbv2 describe-load-balancers --names eventnest-alb \
+  --query 'LoadBalancers[0].DNSName' --output text)
+curl http://$ALB_DNS/api/health
+# {"service":"eventnest-api","status":"healthy"}
+```
+
+---
+
+## CloudFront (Option B — two origins, no frontend code change)
+
+CloudFront sits in front of both S3 (the SPA) and the ALB (the API), so the frontend can keep using `/api/*` relative URLs.
+
+### Console setup (~10 min, easier first time)
+
+1. **CloudFront → Create distribution**
+2. **Origin 1 — S3**:
+   - Origin domain: `eventnest-web-240378375517.s3.us-west-2.amazonaws.com`
+   - Origin access: **Origin access control settings (OAC)** → Create new OAC → leave defaults
+   - Click **Create distribution**, then when prompted, **Copy policy** and apply it to the S3 bucket (S3 console → Permissions → Bucket policy → paste)
+3. **Default cache behavior**:
+   - Viewer protocol policy: **Redirect HTTP to HTTPS**
+   - Allowed methods: GET, HEAD
+   - Cache policy: `CachingOptimized`
+4. **Settings**:
+   - Default root object: `index.html`
+   - Price class: **Use only North America and Europe** (cheapest)
+5. After "Deployed" status (~5 min), open the distribution and:
+   - **Origins** tab → **Create origin**
+     - Origin domain: paste your ALB DNS (e.g. `eventnest-alb-XXXX.us-west-2.elb.amazonaws.com`)
+     - Protocol: **HTTP only**, port 80
+     - Origin name: `alb-backend`
+   - **Behaviors** tab → **Create behavior**
+     - Path pattern: `/api/*`
+     - Origin: `alb-backend`
+     - Viewer protocol policy: **HTTPS only**
+     - Allowed HTTP methods: **GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE**
+     - Cache policy: **CachingDisabled**
+     - Origin request policy: **AllViewerExceptHostHeader**
+   - **Custom error responses** tab — for SPA routing:
+     - 403 → `/index.html`, response code 200
+     - 404 → `/index.html`, response code 200
+6. Wait ~10 min for changes to deploy. Your CloudFront URL is the **Domain name** in the General tab — looks like `https://d1abc234xyz.cloudfront.net`.
+7. Update `FRONTEND_URL` in SSM so CORS allows it:
+   ```bash
+   aws ssm put-parameter --name /eventnest/FRONTEND_URL \
+     --value "https://d1abc234xyz.cloudfront.net" \
+     --overwrite --type String
+   # Trigger an instance refresh so the new value is picked up
+   aws autoscaling start-instance-refresh --auto-scaling-group-name eventnest-asg
+   ```
+
+---
+
+## CI/CD — GitHub Actions
+
+The workflow at `.github/workflows/deploy.yml` runs on every push to `main` and on manual dispatch.
+
+### Pipeline at a glance
+
+```
+push to main
    │
-   ▼
-┌──────────────────────────┐
-│  Route 53 (DNS)          │
-└──────────┬───────────────┘
-           ▼
-┌──────────────────────────┐
-│  CloudFront (CDN)        │  ← Serves Vue.js static files from S3
-└──────────┬───────────────┘
-           │
-           │  /api/* requests
-           ▼
-┌──────────────────────────┐
-│  Application Load        │
-│  Balancer (ALB)          │  ← HTTPS termination, health checks
-│  Port 443 → Port 5000   │
-└──────────┬───────────────┘
-           ▼
-┌──────────────────────────┐
-│  EC2 Auto Scaling Group  │
-│  ┌────────┐ ┌────────┐   │
-│  │ EC2-1  │ │ EC2-2  │   │  ← Flask + Gunicorn on each instance
-│  │ Flask  │ │ Flask  │   │
-│  └────────┘ └────────┘   │
-│  Min: 2  Max: 6          │
-│  Scale on CPU > 70%      │
-└──────────┬───────────────┘
-           ▼
-┌──────────────────────────┐
-│  AWS RDS                 │
-│  PostgreSQL 15           │  ← Multi-AZ for high availability
-│  db.t3.medium            │
-└──────────────────────────┘
+   ├─ backend job (parallel)
+   │   1. Checkout
+   │   2. AWS auth
+   │   3. ECR login
+   │   4. docker buildx build --platform linux/amd64 (push :latest + :sha)
+   │   5. aws autoscaling start-instance-refresh
+   │
+   └─ frontend job (parallel)
+       1. Checkout + setup-node 18 + npm ci
+       2. npm run build
+       3. AWS auth → aws s3 sync dist/
+       4. CloudFront create-invalidation /*
 ```
 
-## Step-by-Step Deployment
+Total time: ~6–8 min, dominated by the rolling ASG refresh.
 
-### 1. RDS (PostgreSQL)
+### One-time setup
+
+1. **Create the deployer IAM user** (lower privilege than `jayavyas71`, scoped to deploy actions only):
+   ```bash
+   aws iam create-user --user-name eventnest-deployer
+   aws iam put-user-policy --user-name eventnest-deployer \
+     --policy-name EventNestDeploy \
+     --policy-document file://deploy/aws/iam-deployer-policy.json
+   aws iam create-access-key --user-name eventnest-deployer
+   # → save AccessKeyId and SecretAccessKey
+   ```
+2. **Add GitHub Secrets** (repo → Settings → Secrets and variables → Actions):
+
+   | Secret | Value |
+   |---|---|
+   | `AWS_ACCESS_KEY_ID` | from `eventnest-deployer` |
+   | `AWS_SECRET_ACCESS_KEY` | from `eventnest-deployer` |
+   | `AWS_ACCOUNT_ID` | `240378375517` |
+   | `CF_DISTRIBUTION_ID` | from CloudFront (general tab); leave blank until CF is up — workflow will skip the invalidation step |
+
+3. **Push to `main`** — the pipeline runs automatically. Watch it under the **Actions** tab.
+
+### Rolling back
+
+The pipeline tags every image as both `:latest` and `:<git-sha>`. To roll back:
 
 ```bash
-aws rds create-db-instance \
-  --db-instance-identifier eventnest-db \
-  --db-instance-class db.t3.micro \
-  --engine postgres \
-  --engine-version 15 \
-  --master-username postgres \
-  --master-user-password <STRONG_PASSWORD> \
-  --allocated-storage 20 \
-  --vpc-security-group-ids <SG_ID> \
-  --db-name eventnest \
-  --publicly-accessible \
-  --backup-retention-period 7
+# Find the SHA of a known-good past commit
+git log --oneline | head -5
+
+# Re-tag that image as latest
+aws ecr batch-get-image --repository-name eventnest-backend \
+  --image-ids imageTag=<old-sha> --query 'images[0].imageManifest' --output text \
+  | xargs -I {} aws ecr put-image --repository-name eventnest-backend \
+    --image-tag latest --image-manifest "{}"
+
+# Roll the ASG to pick up the retagged image
+aws autoscaling start-instance-refresh --auto-scaling-group-name eventnest-asg
 ```
 
-After creation, note the endpoint and update `DATABASE_URL`.
+Or even simpler: in the GitHub Actions UI, find the previous green run and click **Re-run all jobs**.
 
-### 2. EC2 Launch Template
+---
 
-Create a launch template with the following user data:
+## Verifying the demo is rubric-compliant
+
+| Rubric requirement | How to demonstrate |
+|---|---|
+| API deployed on cloud | `curl https://<cf-domain>/api/health` returns 200 |
+| Database deployed | `aws rds describe-db-instances --db-instance-identifier eventnest-db` shows `available` |
+| Auto-scaled EC2 cluster | EC2 console → Auto Scaling Groups → `eventnest-asg` shows 2 healthy instances; min=2, max=4 |
+| Load Balancer | EC2 console → Load Balancers → `eventnest-alb` shows 2/2 healthy targets |
+| JSON in/out + validation | Show `curl -X POST https://<cf-domain>/api/auth/signup -d '{"email":"bad"}'` → 400 with structured error |
+| 3 user roles | Log in as `admin@eventnest.com`, `organizer1@eventnest.com`, `attendee1@eventnest.com` |
+| Mock data | Already seeded by `setup.sh` — 6 users, 8 categories, 6 events |
+
+Take screenshots of:
+1. ASG with 2 healthy instances
+2. ALB target group health check showing 2/2 healthy
+3. CloudFront distribution status: Deployed
+4. RDS instance: Available
+5. GitHub Actions: green workflow run
+
+Stick those in your demo deck.
+
+---
+
+## Tear down (planned: **May 14, 2026**)
+
+Run `./deploy/aws/teardown.sh` on that date (or earlier if you no longer need the stack). Doing it on May 14 aligns with your free-tier window while leaving the cluster up through showcase week.
 
 ```bash
-#!/bin/bash
-yum update -y
-yum install -y python3.11 python3.11-pip git
-
-cd /home/ec2-user
-git clone <REPO_URL> app
-cd app/backend
-
-pip3.11 install -r requirements.txt
-prisma generate
-
-# Set environment variables
-export DATABASE_URL="postgresql://postgres:<PASSWORD>@<RDS_ENDPOINT>:5432/eventnest"
-export SECRET_KEY="<PRODUCTION_SECRET>"
-export JWT_SECRET_KEY="<PRODUCTION_JWT_SECRET>"
-export FLASK_ENV=production
-export FRONTEND_URL="https://yourdomain.com"
-
-# Run with Gunicorn
-gunicorn --bind 0.0.0.0:5000 --workers 4 run:app &
+./deploy/aws/teardown.sh
+# Type 'destroy' to confirm
 ```
 
-### 3. Auto Scaling Group + ALB
+This deletes everything in reverse order. CloudFront isn't automated — disable + delete it manually in the console (~15 min). After teardown, double-check the **Billing → Free Tier** dashboard shows 0% usage starting the day after.
 
-```bash
-# Create target group
-aws elbv2 create-target-group \
-  --name eventnest-tg \
-  --protocol HTTP \
-  --port 5000 \
-  --vpc-id <VPC_ID> \
-  --health-check-path /api/health \
-  --target-type instance
+> **Important**: deleting the IAM user does *not* stop billing. You must run the teardown to terminate the actual EC2/RDS/ALB resources first.
 
-# Create ALB
-aws elbv2 create-load-balancer \
-  --name eventnest-alb \
-  --subnets <SUBNET_1> <SUBNET_2> \
-  --security-groups <ALB_SG>
+---
 
-# Create Auto Scaling Group
-aws autoscaling create-auto-scaling-group \
-  --auto-scaling-group-name eventnest-asg \
-  --launch-template LaunchTemplateName=eventnest-lt,Version='$Latest' \
-  --min-size 2 \
-  --max-size 6 \
-  --desired-capacity 2 \
-  --target-group-arns <TARGET_GROUP_ARN> \
-  --vpc-zone-identifier "<SUBNET_1>,<SUBNET_2>"
+## Cost expectations
 
-# Scaling policy — scale out at 70% CPU
-aws autoscaling put-scaling-policy \
-  --auto-scaling-group-name eventnest-asg \
-  --policy-name cpu-scale-out \
-  --policy-type TargetTrackingScaling \
-  --target-tracking-configuration '{
-    "PredefinedMetricSpecification": {
-      "PredefinedMetricType": "ASGAverageCPUUtilization"
-    },
-    "TargetValue": 70.0
-  }'
-```
+| Phase | Estimated cost |
+|---|---|
+| May 8 (deploy + initial test) | $0 (free tier) |
+| May 8 → May 13 (stack on through showcase Mon May 11) | $0 (free tier) |
+| May 14 (planned teardown) | $0 |
+| If you skip teardown past May 14 (free tier expiry edge) | Monitor Budgets; may see small charges as free tier resets |
+| If left running indefinitely after free tier | ~$1.20/day (ALB + EC2 + RDS) |
 
-### 4. Frontend (S3 + CloudFront)
+A $1 budget alert (configured above) ensures any accidental charge pings your inbox.
 
-```bash
-# Build Vue app
-cd frontend
-npm run build
+---
 
-# Create S3 bucket
-aws s3 mb s3://eventnest-frontend
+## Troubleshooting
 
-# Upload build
-aws s3 sync dist/ s3://eventnest-frontend --delete
+### `Default VPC: None` / `InvalidVpcId.Malformed`
 
-# Create CloudFront distribution pointing to S3
-# Configure origin to proxy /api/* to ALB
-```
+Your account had **no default VPC** in the region (common). The current `setup.sh` calls **`aws ec2 create-default-vpc`** automatically, then falls back to any VPC with subnets.
 
-### 5. Security Groups
+If create fails, use the console: **VPC → Your VPCs → Actions → Create default VPC**, then rerun `./deploy/aws/setup.sh`.
 
-| Resource | Inbound | Source |
-|----------|---------|--------|
-| ALB SG | 80, 443 | 0.0.0.0/0 |
-| EC2 SG | 5000 | ALB SG |
-| RDS SG | 5432 | EC2 SG |
+### RDS: `Input can't contain control characters`
 
-### 6. Seed Production Database
-
-```bash
-ssh ec2-user@<EC2_IP>
-cd app/backend
-export DATABASE_URL="postgresql://..."
-prisma db push
-python seed.py
-```
+Older script versions used a base64 master password; RDS rejects some characters. The script now uses **`openssl rand -hex`** (safe). Delete any half-created DB **`eventnest-db`** in RDS console if the first run failed, remove `deploy/aws/.deployment-state`, and rerun.

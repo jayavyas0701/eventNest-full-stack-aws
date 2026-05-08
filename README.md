@@ -173,6 +173,10 @@ See detailed summary: [docs/journal/xp-values.md](docs/journal/xp-values.md)
 4. **Flask Blueprints** — Modular route organization; each team member owns a blueprint.
 5. **AWS ALB + Auto Scaling** — Meets the requirement for load-balanced, auto-scaled EC2 cluster.
 
+### Cloud deployment
+
+One-command AWS bootstrap (ALB, ASG, RDS, ECR, S3), CloudFront (Option B), CI/CD, and teardown are documented here: [**deploy/aws/DEPLOYMENT.md**](deploy/aws/DEPLOYMENT.md). Planned resource teardown: **May 14, 2026** (see that doc).
+
 ---
 
 ## Mock Data

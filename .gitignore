@@ -45,3 +45,6 @@ logs/
 htmlcov/
 .coverage
 coverage/
+
+# ─── Deployment state (contains secrets) ─────────
+deploy/aws/.deployment-state

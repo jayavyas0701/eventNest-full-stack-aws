@@ -9,6 +9,7 @@ import L from 'leaflet'
 import iconUrl from 'leaflet/dist/images/marker-icon.png'
 import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png'
 import shadowUrl from 'leaflet/dist/images/marker-shadow.png'
+import EventImage from '@/components/events/EventImage.vue'
 
 L.Icon.Default.mergeOptions({
   iconRetinaUrl,
@@ -115,11 +116,8 @@ watch(event, async (newEvent) => {
         <!-- Main Content -->
         <div class="lg:col-span-2 space-y-6">
           <!-- Image -->
-          <div class="aspect-[16/9] rounded-xl overflow-hidden bg-gray-100">
-            <img v-if="event.image_url" :src="event.image_url" :alt="event.title" class="w-full h-full object-cover" />
-            <div v-else class="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary-100 to-primary-300">
-              <span class="text-6xl">🎉</span>
-            </div>
+          <div class="aspect-[16/9] rounded-2xl overflow-hidden shadow-sm">
+            <EventImage :event="event" />
           </div>
 
           <!-- Title & Meta -->

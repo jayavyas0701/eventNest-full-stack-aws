@@ -130,16 +130,27 @@ DB_STATUS=$(aws rds describe-db-instances --db-instance-identifier "$DB_ID" \
   --query 'DBInstances[0].DBInstanceStatus' --output text 2>/dev/null || echo "MISSING")
 
 if [ "$DB_STATUS" = "MISSING" ]; then
-  # RDS rejects / ' @ and some control chars; hex is always safe (8–128 chars)
-  DB_PASSWORD=$(openssl rand -hex 16)
+  # RDS MasterUserPassword: no control chars; must be 8–128 chars. Prefer Python — reliable on all Mac/Linux.
+  if command -v python3 >/dev/null 2>&1; then
+    DB_PASSWORD=$(python3 -c "import secrets; print(secrets.token_hex(16), end='')")
+  else
+    DB_PASSWORD=$(openssl rand -hex 16)
+  fi
+  # Strip any CR/LF/tab (some environments leak these into variables)
+  DB_PASSWORD=$(printf '%s' "$DB_PASSWORD" | tr -d '\r\n\t' | tr -cd '0-9a-fA-F' | cut -c1-32)
+  if [ "${#DB_PASSWORD}" -lt 32 ]; then
+    fail "Could not generate a 32-char hex RDS password (check python3/openssl)"
+  fi
   save "DB_PASSWORD" "$DB_PASSWORD"
   warn "DB password generated — saved to state file"
 
   aws rds create-db-instance \
     --db-instance-identifier "$DB_ID" \
     --db-instance-class db.t3.micro \
-    --engine postgres --engine-version 15.7 \
-    --master-username postgres --master-user-password "$DB_PASSWORD" \
+    --engine postgres \
+    --engine-version 15 \
+    --master-username postgres \
+    --master-user-password "$DB_PASSWORD" \
     --allocated-storage 20 \
     --vpc-security-group-ids "$RDS_SG" \
     --db-name eventnest \

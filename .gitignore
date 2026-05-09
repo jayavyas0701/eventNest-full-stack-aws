@@ -1,0 +1,47 @@
+# ─── Python / Backend ─────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+dist/
+build/
+backend/venv/
+backend/.venv/
+backend/.env
+*.db
+
+# ─── Node / Frontend ─────────────────────────────
+node_modules/
+frontend/dist/
+frontend/.env
+*.local
+
+# ─── Prisma ──────────────────────────────────────
+backend/prisma/migrations/
+backend/prisma/.client/
+
+# ─── IDE ─────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ─── Docker ──────────────────────────────────────
+docker-compose.override.yml
+
+# ─── Environment ─────────────────────────────────
+.env
+.env.local
+.env.production
+
+# ─── Logs ────────────────────────────────────────
+*.log
+logs/
+
+# ─── Coverage ────────────────────────────────────
+htmlcov/
+.coverage
+coverage/

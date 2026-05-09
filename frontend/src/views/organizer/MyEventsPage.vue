@@ -19,6 +19,19 @@ const statusColor = (s) => ({
   APPROVED: 'badge-green', PENDING_APPROVAL: 'badge-yellow',
   REJECTED: 'badge-red', CANCELLED: 'badge-red', DRAFT: 'bg-gray-100 text-gray-600'
 }[s] || 'badge')
+
+async function deleteEvent(eventId) {
+  if (!confirm(
+    "Are you sure you want to delete this event? " +
+    "All attendee registrations will be cancelled."
+  )) return
+  try {
+    await api.delete(`/events/${eventId}`)
+    events.value = events.value.filter(e => e.id !== eventId)
+  } catch (e) {
+    alert("Failed to delete event. Please try again.")
+  }
+}
 </script>
 
 <template>
@@ -42,6 +55,7 @@ const statusColor = (s) => ({
         <div class="flex gap-2">
           <RouterLink :to="`/organizer/events/${event.id}/edit`" class="btn-secondary text-xs">Edit</RouterLink>
           <RouterLink :to="`/organizer/events/${event.id}/attendees`" class="btn-secondary text-xs">Attendees</RouterLink>
+          <button @click="deleteEvent(event.id)" class="btn-secondary text-xs text-red-600 border-red-200 hover:bg-red-50">Delete</button>
         </div>
       </div>
     </div>

@@ -10,6 +10,8 @@ const submitting = ref(false)
 const loading = ref(true)
 const error = ref('')
 
+const todayMin = new Date().toISOString().slice(0, 16)
+
 const form = ref({
   title: '', description: '', short_description: '',
   start_date: '', end_date: '', timezone: 'America/Los_Angeles',
@@ -64,9 +66,6 @@ async function handleSubmit() {
     const payload = { ...form.value }
     if (payload.start_date) payload.start_date = new Date(payload.start_date).toISOString()
     if (payload.end_date) payload.end_date = new Date(payload.end_date).toISOString()
-    Object.keys(payload).forEach((k) => {
-      if (payload[k] === '' || payload[k] === null) delete payload[k]
-    })
     await eventsStore.updateEvent(props.id, payload)
     router.push({ name: 'OrganizerEvents' })
   } catch (err) {
@@ -119,11 +118,11 @@ async function handleDelete() {
       <div class="grid grid-cols-2 gap-4">
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Start Date & Time *</label>
-          <input v-model="form.start_date" type="datetime-local" class="input-field" />
+          <input v-model="form.start_date" type="datetime-local" :min="todayMin" class="input-field" />
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">End Date & Time *</label>
-          <input v-model="form.end_date" type="datetime-local" class="input-field" />
+          <input v-model="form.end_date" type="datetime-local" :min="form.start_date || todayMin" class="input-field" />
         </div>
       </div>
       <div class="flex items-center gap-3">

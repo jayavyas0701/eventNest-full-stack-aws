@@ -1,0 +1,5 @@
+robotframework==7.4.2
+robotframework-requests==0.9.7
+robotframework-seleniumlibrary==6.7.1
+webdriver-manager==4.0.2
+selenium==4.27.1

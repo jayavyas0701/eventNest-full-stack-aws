@@ -73,7 +73,11 @@ def register_for_event(data):
             user_email=user_obj.email,
             user_name=user_obj.firstName,
             event_title=event.title,
-            event_date=event.startDate.strftime('%B %d, %Y at %I:%M %p')
+            event_date=event.startDate.strftime('%B %d, %Y at %I:%M %p'),
+            event_location=f"{event.venueName}, {event.city}" if not event.isOnline else "Online Event",
+            ticket_code=ticket_code(reg.id),
+            ticket_count=reg.ticketCount,
+            total_price=reg.totalPrice
         )
     except Exception:
         pass  # Email failure must never break registration

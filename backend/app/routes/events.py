@@ -11,6 +11,7 @@ from app.utils.validators import (
     EventSearchSchema,
 )
 from app.middleware.auth import organizer_or_admin_required
+from app.services import email_service
 
 events_bp = Blueprint("events", __name__)
 
@@ -215,6 +216,24 @@ def create_event(data):
         include={"category": True},
     ))
 
+    # Notify all admins about new pending event
+    try:
+        admins = run_async(db.user.find_many(where={"role": "ADMIN"}))
+        organizer = run_async(db.user.find_unique(where={"id": user_id}))
+        location = f"{event.venueName}, {event.city}" if not event.isOnline else "Online Event"
+        for admin in admins:
+            email_service.send_admin_new_event_notification(
+                admin_email=admin.email,
+                admin_name=admin.firstName,
+                event_title=event.title,
+                organizer_name=f"{organizer.firstName} {organizer.lastName}",
+                organizer_email=organizer.email,
+                event_date=event.startDate.strftime('%B %d, %Y at %I:%M %p'),
+                event_location=location
+            )
+    except Exception:
+        pass
+
     return jsonify({
         "message": "Event created and pending approval",
         "event": serialize_event(event),
@@ -261,6 +280,32 @@ def update_event(event_id, data):
         include={"category": True},
     ))
 
+    # Notify confirmed attendees about event update
+    try:
+        registrations = run_async(db.registration.find_many(
+            where={"eventId": event_id, "status": "CONFIRMED"},
+            include={"user": True}
+        ))
+        if registrations:
+            location = f"{updated.venueName}, {updated.city}" if not updated.isOnline else "Online Event"
+            email_service.send_event_update_to_attendees(
+                attendees=[{"email": r.user.email, "first_name": r.user.firstName} for r in registrations],
+                event_title=updated.title,
+                event_date=updated.startDate.strftime('%B %d, %Y at %I:%M %p'),
+                event_location=location,
+                changes_summary="Event details have been updated by the organizer. Please check the latest information."
+            )
+            for r in registrations:
+                run_async(db.notification.create(data={
+                    "userId": r.userId,
+                    "eventId": event_id,
+                    "type": "REMINDER",
+                    "subject": f"Event updated: {updated.title}",
+                    "body": "The event details have been updated. Please check the latest information.",
+                }))
+    except Exception:
+        pass
+
     return jsonify({"message": "Event updated", "event": serialize_event(updated)}), 200
 
 
@@ -279,9 +324,44 @@ def delete_event(event_id):
     if event.organizerId != user_id and claims.get("role") != "ADMIN":
         return jsonify({"error": "Forbidden", "message": "Not your event"}), 403
 
-    run_async(db.event.update(where={"id": event_id}, data={"status": "CANCELLED"}))
+    registrations = run_async(db.registration.find_many(
+        where={
+            "eventId": event_id,
+            "status": "CONFIRMED"
+        },
+        include={"user": True},
+    ))
 
-    return jsonify({"message": "Event cancelled"}), 200
+    for reg in registrations:
+        run_async(db.registration.update(
+            where={"id": reg.id},
+            data={"status": "CANCELLED"}
+        ))
+        try:
+            organizer = run_async(db.user.find_unique(where={"id": event.organizerId}))
+            email_service.send_event_cancellation(
+                user_email=reg.user.email,
+                user_name=reg.user.firstName,
+                event_title=event.title,
+                event_date=event.startDate.strftime('%B %d, %Y at %I:%M %p'),
+                organizer_name=f"{organizer.firstName} {organizer.lastName}" if organizer else "The Organizer"
+            )
+        except Exception:
+            pass
+        run_async(db.notification.create(
+            data={
+                "userId": reg.userId,
+                "eventId": event_id,
+                "type": "CANCELLATION",
+                "subject": f"Event cancelled: {event.title}",
+                "body": f"We're sorry, {event.title} has been cancelled by the organizer.",
+                "isRead": False
+            }
+        ))
+    run_async(db.registration.delete_many(where={"eventId": event_id}))
+    run_async(db.event.delete(where={"id": event_id}))
+
+    return jsonify({"message": "Event deleted successfully"}), 200
 
 
 # ─── Organizer Dashboard ─────────────────────────────────

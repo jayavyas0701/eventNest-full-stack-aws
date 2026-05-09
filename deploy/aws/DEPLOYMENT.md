@@ -130,12 +130,19 @@ CloudFront sits in front of both S3 (the SPA) and the ALB (the API), so the fron
      - 403 → `/index.html`, response code 200
      - 404 → `/index.html`, response code 200
 6. Wait ~10 min for changes to deploy. Your CloudFront URL is the **Domain name** in the General tab — looks like `https://d1abc234xyz.cloudfront.net`.
-7. Update `FRONTEND_URL` in SSM so CORS allows it:
+7. Point CORS + backends at the viewer URL (SSM + rolling instance refresh):
+
+   ```bash
+   chmod +x deploy/aws/set-cloudfront-url.sh
+   ./deploy/aws/set-cloudfront-url.sh 'https://d1abc234xyz.cloudfront.net'
+   ```
+
+   Or manually:
+
    ```bash
    aws ssm put-parameter --name /eventnest/FRONTEND_URL \
      --value "https://d1abc234xyz.cloudfront.net" \
      --overwrite --type String
-   # Trigger an instance refresh so the new value is picked up
    aws autoscaling start-instance-refresh --auto-scaling-group-name eventnest-asg
    ```
 

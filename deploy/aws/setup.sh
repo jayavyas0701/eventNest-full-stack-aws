@@ -23,7 +23,9 @@ set -euo pipefail
 
 # ─── Config ──────────────────────────────────────────────
 PROJECT="${PROJECT:-eventnest}"
-AWS_REGION="${AWS_REGION:-us-west-2}"
+export AWS_REGION="${AWS_REGION:-us-west-2}"
+# Credentials: use the active CLI chain (env vars, instance role) or AWS_PROFILE if you set it.
+# Example: export AWS_PROFILE=jaya && ./deploy/aws/setup.sh
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
@@ -31,9 +33,11 @@ STATE_FILE="$SCRIPT_DIR/.deployment-state"
 
 # Color helpers
 G='\033[0;32m'; Y='\033[1;33m'; R='\033[0;31m'; C='\033[0;36m'; N='\033[0m'
-banner() { echo -e "\n${C}━━━ $1 ━━━${N}"; }
-ok()     { echo -e "  ${G}✓${N} $1"; }
-warn()   { echo -e "  ${Y}⚠${N} $1"; }
+# All UI messages must go to stderr so "$(capture)" only gets command data — never ANSI/color (0x1B),
+# which AWS APIs reject as "control characters" (this broke RDS VpcSecurityGroupIds).
+banner() { echo -e "\n${C}━━━ $1 ━━━${N}" >&2; }
+ok()     { echo -e "  ${G}✓${N} $1" >&2; }
+warn()   { echo -e "  ${Y}⚠${N} $1" >&2; }
 fail()   { echo -e "  ${R}✗${N} $1" >&2; exit 1; }
 save()   { echo "$1=\"$2\"" >> "$STATE_FILE"; }
 
@@ -42,6 +46,7 @@ banner "Pre-flight"
 
 command -v aws    >/dev/null || fail "aws CLI not installed"
 command -v docker >/dev/null || fail "docker not installed"
+docker info >/dev/null 2>&1 || fail "Docker daemon is not running. On macOS: open Docker Desktop and wait until it says Engine running, then retry."
 command -v jq     >/dev/null || warn "jq not installed (recommended: brew install jq)"
 
 aws sts get-caller-identity >/dev/null || fail "AWS credentials not configured. Run: aws configure"
@@ -50,14 +55,27 @@ ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
 WHOAMI=$(aws sts get-caller-identity --query Arn --output text)
 ok "AWS account: $ACCOUNT_ID"
 ok "Identity:    $WHOAMI"
+if [ -n "${AWS_PROFILE:-}" ]; then ok "Profile:     $AWS_PROFILE"; fi
 ok "Region:      $AWS_REGION"
 ok "Project:     $PROJECT"
+
+# Preserve secrets from last run — we reset state below; without this, "RDS already exists"
+# would always prompt for a password you can no longer see in AWS.
+PRESERVE_DB_PASSWORD=""
+if [ -f "$STATE_FILE" ]; then
+  PRESERVE_DB_PASSWORD=$(grep '^DB_PASSWORD=' "$STATE_FILE" 2>/dev/null | cut -d'"' -f2) || true
+  PRESERVE_DB_PASSWORD=$(printf '%s' "$PRESERVE_DB_PASSWORD" | tr -d '\r\n\t ')
+fi
 
 # Reset state file at the top of every run
 > "$STATE_FILE"
 save "PROJECT" "$PROJECT"
 save "AWS_REGION" "$AWS_REGION"
 save "ACCOUNT_ID" "$ACCOUNT_ID"
+if [ -n "$PRESERVE_DB_PASSWORD" ]; then
+  save "DB_PASSWORD" "$PRESERVE_DB_PASSWORD"
+  ok "Restored DB_PASSWORD from previous .deployment-state"
+fi
 
 # ─── Phase 1: Networking ─────────────────────────────────
 banner "Phase 1 — Security groups (VPC)"
@@ -107,7 +125,7 @@ ensure_sg() {
 ALB_SG=$(ensure_sg "$PROJECT-alb-sg" "EventNest ALB")
 EC2_SG=$(ensure_sg "$PROJECT-ec2-sg" "EventNest backend")
 RDS_SG=$(ensure_sg "$PROJECT-rds-sg" "EventNest database")
-# AWS CLI sometimes picks up stray whitespace; RDS API then reports bogus "control characters"
+# Belt-and-suspenders: strip whitespace (CLI output); ensure_sg output must be only sg-*
 ALB_SG=$(printf '%s' "$ALB_SG" | tr -d '\r\n\t ')
 EC2_SG=$(printf '%s' "$EC2_SG" | tr -d '\r\n\t ')
 RDS_SG=$(printf '%s' "$RDS_SG" | tr -d '\r\n\t ')
@@ -180,8 +198,18 @@ if [ "$DB_STATUS" = "MISSING" ]; then
   RDS_JSON=$(mktemp "/tmp/${PROJECT}-rds-cli.XXXXXX") || fail "mktemp failed"
   python3 - "$RDS_JSON" "$DB_ID" "db.t3.micro" "$ENGINE_VER" "$MASTER_USER" "$PWFILE" \
     "$DB_SUBNET_NAME" "$RDS_SG" <<'PY'
-import json, sys
+import json, re, sys
+
+def clean(s):
+    s = s.strip()
+    # Drop C0/C1 controls and ASCII DEL (AWS flags these as "control characters")
+    return "".join(c for c in s if 32 <= ord(c) < 127)
+
 out, db_id, cls, eng, user, pw_path, subnet, sg = sys.argv[1:9]
+db_id, cls, eng, user, subnet, sg = map(clean, (db_id, cls, eng, user, subnet, sg))
+if not re.fullmatch(r"(?i)sg-[0-9a-f]{8,32}", sg):
+    print("invalid security group id (sanitized):", repr(sg), file=sys.stderr)
+    sys.exit(1)
 pw = open(pw_path).read().strip()
 if not pw.isalnum() or not (8 <= len(pw) <= 128):
     print("bad password shape", file=sys.stderr)
@@ -207,6 +235,8 @@ with open(out, "w") as f:
 PY
   rm -f "$PWFILE"
 
+  # mktemp replaces trailing X's (e.g. ...k8mN2q). Do not paste "XXXXXX" from docs into aws by hand.
+  [ -s "$RDS_JSON" ] || fail "RDS JSON not written at $RDS_JSON (python step failed?)"
   aws rds create-db-instance --cli-input-json "file://${RDS_JSON}" >/dev/null
   rm -f "$RDS_JSON"
   ok "RDS create requested — waiting for 'available' (~6-10 min)"
@@ -215,9 +245,24 @@ PY
 else
   ok "RDS already exists ($DB_STATUS)"
   if ! grep -q "^DB_PASSWORD=" "$STATE_FILE"; then
-    warn "DB_PASSWORD not in state file — paste yours:"
-    read -rs DB_PASSWORD
-    save "DB_PASSWORD" "$DB_PASSWORD"
+    DB_FROM_SSM=""
+    if command -v python3 >/dev/null 2>&1; then
+      DBURL=$(aws ssm get-parameter --name "/$PROJECT/DATABASE_URL" --with-decryption \
+        --region "$AWS_REGION" --query Parameter.Value --output text 2>/dev/null) || DBURL=""
+      if [ -n "$DBURL" ] && [ "$DBURL" != "None" ]; then
+        DB_FROM_SSM=$(python3 -c "from urllib.parse import urlparse; import sys; p=urlparse(sys.argv[1]); print(p.password or '')" "$DBURL") || DB_FROM_SSM=""
+        DB_FROM_SSM=$(printf '%s' "$DB_FROM_SSM" | tr -d '\r\n')
+      fi
+    fi
+    if [ -n "$DB_FROM_SSM" ]; then
+      DB_PASSWORD="$DB_FROM_SSM"
+      save "DB_PASSWORD" "$DB_PASSWORD"
+      ok "Loaded DB_PASSWORD from SSM /$PROJECT/DATABASE_URL"
+    else
+      warn "DB_PASSWORD not in state (or SSM) — paste the RDS master password for $(aws rds describe-db-instances --db-instance-identifier \"$DB_ID\" --query 'DBInstances[0].MasterUsername' --output text 2>/dev/null || echo evtadmin) (input hidden):"
+      read -rs DB_PASSWORD
+      save "DB_PASSWORD" "$DB_PASSWORD"
+    fi
   else
     DB_PASSWORD=$(grep "^DB_PASSWORD=" "$STATE_FILE" | cut -d'"' -f2)
   fi
@@ -456,6 +501,34 @@ else
   ok "Listener already exists"
 fi
 
+# Service-linked role for Auto Scaling can lag after the first ASG in an account — retry PutScalingPolicy.
+ensure_cpu_scaling_policy() {
+  local name="$1"
+  local existing
+  existing=$(aws autoscaling describe-policies --auto-scaling-group-name "$name" \
+    --policy-names cpu-target --query 'ScalingPolicies[0].PolicyName' --output text 2>/dev/null || echo "")
+  existing=$(printf '%s' "$existing" | tr -d '\r\n\t ')
+  if [ -n "$existing" ] && [ "$existing" != "None" ]; then
+    ok "Scaling policy cpu-target already on $name"
+    return 0
+  fi
+  local attempt=1
+  while [ "$attempt" -le 15 ]; do
+    if aws autoscaling put-scaling-policy \
+      --auto-scaling-group-name "$name" \
+      --policy-name cpu-target --policy-type TargetTrackingScaling \
+      --target-tracking-configuration '{"PredefinedMetricSpecification":{"PredefinedMetricType":"ASGAverageCPUUtilization"},"TargetValue":70.0}' \
+      >/dev/null 2>&1; then
+      ok "Scaling policy set (target 70% CPU)"
+      return 0
+    fi
+    warn "Auto Scaling service-linked role not ready yet — retry $attempt/15 in 10s (common on new accounts)"
+    sleep 10
+    attempt=$((attempt + 1))
+  done
+  fail "put-scaling-policy failed after 15 tries. In IAM → Roles, confirm AWSServiceRoleForAutoScaling exists, then re-run this script."
+}
+
 # ─── Phase 5d: Auto Scaling Group ────────────────────────
 banner "Phase 5d — Auto Scaling Group (min 2, max 4, t3.micro)"
 
@@ -471,16 +544,10 @@ if ! aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names "$A
     --health-check-type ELB --health-check-grace-period 180 \
     --tags "Key=Name,Value=$PROJECT-backend,PropagateAtLaunch=true"
   ok "ASG created"
-
-  aws autoscaling put-scaling-policy \
-    --auto-scaling-group-name "$ASG_NAME" \
-    --policy-name cpu-target --policy-type TargetTrackingScaling \
-    --target-tracking-configuration '{"PredefinedMetricSpecification":{"PredefinedMetricType":"ASGAverageCPUUtilization"},"TargetValue":70.0}' \
-    >/dev/null
-  ok "Scaling policy set (target 70% CPU)"
 else
   ok "ASG already exists"
 fi
+ensure_cpu_scaling_policy "$ASG_NAME"
 save "ASG_NAME" "$ASG_NAME"
 
 # ─── Phase 6: S3 bucket for frontend ─────────────────────
@@ -523,8 +590,9 @@ echo
 echo -e "${Y}Next steps:${N}"
 echo "  1. Wait ~3 min for ASG instances to be healthy:"
 echo "       curl http://$ALB_DNS/api/health"
-echo "  2. Set up CloudFront (Option B) — see DEPLOYMENT.md"
-echo "  3. After CloudFront is up:"
-echo "       aws ssm put-parameter --name /$PROJECT/FRONTEND_URL --value 'https://<cf-domain>' --overwrite --type String"
+echo "  2. Set up CloudFront (Option B) — see deploy/aws/DEPLOYMENT.md"
+echo "  3. After CloudFront is up (copy Domain name from console):"
+echo "       ./deploy/aws/set-cloudfront-url.sh 'https://dXXXXXXXX.cloudfront.net'"
+echo "       # optional: CF_DISTRIBUTION_ID=E123... ./deploy/aws/set-cloudfront-url.sh 'https://...'"
 echo "  4. Configure GitHub Actions secrets and push to main"
 echo

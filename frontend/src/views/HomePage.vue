@@ -17,27 +17,62 @@ onMounted(async () => {
 
 <template>
   <div>
-    <!-- Hero -->
-    <section class="bg-gradient-to-br from-primary-700 via-primary-600 to-primary-800 text-white">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28">
+    <!-- Hero: photo + layered gradient (readable text, still “premium” EventNest blue) -->
+    <section class="relative isolate min-h-[420px] md:min-h-[520px] flex items-center text-white overflow-hidden">
+      <div class="absolute inset-0 -z-20">
+        <img
+          src="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=2000&q=85"
+          alt=""
+          width="2000"
+          height="1333"
+          class="h-full w-full min-h-[520px] object-cover object-center"
+          loading="eager"
+          decoding="async"
+        />
+      </div>
+      <!-- Readability: left-heavy wash + subtle vignette -->
+      <div
+        class="absolute inset-0 -z-10 bg-gradient-to-br from-primary-900/95 via-primary-800/85 to-indigo-950/60"
+        aria-hidden="true"
+      />
+      <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_120%_80%_at_70%_-20%,rgba(99,102,241,0.35),transparent_55%)]" aria-hidden="true" />
+      <div class="absolute inset-0 -z-10 ring-1 ring-inset ring-white/10" aria-hidden="true" />
+      <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 relative z-10">
         <div class="max-w-2xl">
-          <h1 class="font-display text-4xl md:text-5xl font-extrabold leading-tight mb-4">
+          <p class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-amber-200/95 mb-4">
+            <span class="h-px w-8 bg-amber-300/80" aria-hidden="true" />
+            Live experiences
+          </p>
+          <h1 class="font-display text-4xl md:text-5xl lg:text-[3.25rem] font-extrabold leading-tight mb-4 drop-shadow-sm">
             Discover events that<br />
-            <span class="text-primary-200">inspire you</span>
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-primary-100 to-primary-200">
+              inspire you
+            </span>
           </h1>
-          <p class="text-lg text-primary-100 mb-8">
+          <p class="text-lg md:text-xl text-primary-100/95 mb-8 max-w-xl leading-relaxed">
             Find local meetups, workshops, concerts, and conferences — or create your own event and bring people together.
           </p>
           <div class="flex flex-col sm:flex-row gap-3">
-            <RouterLink to="/events" class="btn bg-white text-primary-700 hover:bg-primary-50 font-semibold px-8 py-3">
+            <RouterLink
+              to="/events"
+              class="btn bg-white text-primary-800 hover:bg-primary-50 font-semibold px-8 py-3 shadow-lg shadow-primary-900/30"
+            >
               Browse Events
             </RouterLink>
-            <RouterLink to="/signup" class="btn border-2 border-white/30 text-white hover:bg-white/10 px-8 py-3">
+            <RouterLink
+              to="/signup"
+              class="btn border-2 border-white/40 text-white hover:bg-white/10 backdrop-blur-[2px] px-8 py-3"
+            >
               Create an Event
             </RouterLink>
           </div>
         </div>
       </div>
+      <!-- Soft blend into next section -->
+      <div
+        class="pointer-events-none absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white to-transparent z-[1]"
+        aria-hidden="true"
+      />
     </section>
 
     <!-- Categories -->

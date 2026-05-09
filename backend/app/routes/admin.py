@@ -10,6 +10,7 @@ from app.utils.validators import (
     validate_query,
     validate_request,
 )
+from app.services import email_service
 
 admin_bp = Blueprint("admin", __name__)
 
@@ -58,7 +59,24 @@ def approve_event(event_id):
 
     updated = run_async(db.event.update(where={"id": event_id}, data={"status": "APPROVED"}))
 
-    # TODO: Send approval notification to organizer
+    organizer = run_async(db.user.find_unique(where={"id": event.organizerId}))
+    if organizer:
+        try:
+            email_service.send_event_approval_notification(
+                organizer_email=organizer.email,
+                organizer_name=organizer.firstName,
+                event_title=event.title,
+                approved=True
+            )
+        except Exception:
+            pass
+    run_async(db.notification.create(data={
+        "userId": event.organizerId,
+        "eventId": event_id,
+        "type": "APPROVAL",
+        "subject": f"Your event was approved: {event.title}",
+        "body": "Congratulations! Your event is now live and accepting registrations.",
+    }))
 
     return jsonify({
         "message": "Event approved",
@@ -83,7 +101,25 @@ def reject_event(event_id, data):
 
     updated = run_async(db.event.update(where={"id": event_id}, data={"status": "REJECTED"}))
 
-    # TODO: Send rejection notification with reason to organizer
+    organizer = run_async(db.user.find_unique(where={"id": event.organizerId}))
+    if organizer:
+        try:
+            email_service.send_event_approval_notification(
+                organizer_email=organizer.email,
+                organizer_name=organizer.firstName,
+                event_title=event.title,
+                approved=False,
+                reason=reason
+            )
+        except Exception:
+            pass
+    run_async(db.notification.create(data={
+        "userId": event.organizerId,
+        "eventId": event_id,
+        "type": "REJECTION",
+        "subject": f"Your event was not approved: {event.title}",
+        "body": f"Reason: {reason}",
+    }))
 
     return jsonify({
         "message": "Event rejected",

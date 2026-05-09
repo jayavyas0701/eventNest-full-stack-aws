@@ -1,7 +1,8 @@
 """Request validation helpers."""
 from functools import wraps
+from datetime import datetime, timezone
 from flask import request, jsonify
-from marshmallow import Schema, fields, validate, ValidationError
+from marshmallow import Schema, fields, validate, ValidationError, pre_load, validates_schema
 
 
 # ─── Schemas ──────────────────────────────────────────────
@@ -34,12 +35,34 @@ class EventCreateSchema(Schema):
     latitude = fields.Float()
     longitude = fields.Float()
     is_online = fields.Bool(load_default=False)
-    online_url = fields.Url()
+    online_url = fields.Url(allow_none=True)
     capacity = fields.Int(required=True, validate=validate.Range(min=1))
     category_id = fields.Str(required=True)
     ticket_type = fields.Str(validate=validate.OneOf(["FREE", "PAID"]), load_default="FREE")
     ticket_price = fields.Float(load_default=0)
-    image_url = fields.Url()
+    image_url = fields.Url(allow_none=True)
+
+    @pre_load
+    def clean_urls(self, data, **kwargs):
+        for field in ["online_url", "image_url"]:
+            if field in data and data[field] == "":
+                data[field] = None
+        return data
+
+    @validates_schema
+    def validate_schema(self, data, **kwargs):
+        if data.get("is_online") and not data.get("online_url"):
+            raise ValidationError("Online URL is required for online events.", "online_url")
+
+        start_date = data.get("start_date")
+        end_date = data.get("end_date")
+        now = datetime.now(tz=start_date.tzinfo) if start_date and start_date.tzinfo else datetime.now()
+
+        if start_date and start_date < now:
+            raise ValidationError("Start date cannot be in the past.", "start_date")
+
+        if start_date and end_date and end_date <= start_date:
+            raise ValidationError("End date must be after start date.", "end_date")
 
 
 class EventUpdateSchema(Schema):
@@ -57,12 +80,34 @@ class EventUpdateSchema(Schema):
     latitude = fields.Float()
     longitude = fields.Float()
     is_online = fields.Bool()
-    online_url = fields.Url()
+    online_url = fields.Url(allow_none=True)
     capacity = fields.Int(validate=validate.Range(min=1))
     category_id = fields.Str()
     ticket_type = fields.Str(validate=validate.OneOf(["FREE", "PAID"]))
     ticket_price = fields.Float()
-    image_url = fields.Url()
+    image_url = fields.Url(allow_none=True)
+
+    @pre_load
+    def clean_urls(self, data, **kwargs):
+        for field in ["online_url", "image_url"]:
+            if field in data and data[field] == "":
+                data[field] = None
+        return data
+
+    @validates_schema
+    def validate_schema(self, data, **kwargs):
+        if data.get("is_online") and not data.get("online_url"):
+            raise ValidationError("Online URL is required for online events.", "online_url")
+
+        start_date = data.get("start_date")
+        end_date = data.get("end_date")
+        now = datetime.now(timezone.utc)
+
+        if start_date and start_date < now:
+            raise ValidationError("Start date cannot be in the past.", "start_date")
+
+        if start_date and end_date and end_date <= start_date:
+            raise ValidationError("End date must be after start date.", "end_date")
 
 
 class RegistrationSchema(Schema):

@@ -1,0 +1,1521 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Robot 7.4.2 (Python 3.11.6 on win32)" generated="2026-05-08T21:25:38.146951" rpa="false" schemaversion="5">
+<suite id="s1" name="Ui" source="C:\Users\anike\OneDrive\Desktop\202 Project\Final\cmpe202-4849-spring2026-ScrumSpartans-main\tests\ui">
+<suite id="s1-s1" name="05 Ui Tests" source="C:\Users\anike\OneDrive\Desktop\202 Project\Final\cmpe202-4849-spring2026-ScrumSpartans-main\tests\ui\05_ui_tests.robot">
+<kw name="Open Browser To Home" type="SETUP">
+<kw name="Evaluate" owner="BuiltIn">
+<msg time="2026-05-08T21:25:38.399299" level="INFO">${options} = &lt;selenium.webdriver.chrome.options.Options object at 0x0000014E4B9C2ED0&gt;</msg>
+<var>${options}</var>
+<arg>sys.modules['selenium.webdriver'].ChromeOptions()</arg>
+<arg>sys, selenium.webdriver</arg>
+<doc>Evaluates the given expression in Python and returns the result.</doc>
+<status status="PASS" start="2026-05-08T21:25:38.398284" elapsed="0.001015"/>
+</kw>
+<kw name="Call Method" owner="BuiltIn">
+<arg>${options}</arg>
+<arg>add_argument</arg>
+<arg>--no-sandbox</arg>
+<doc>Calls the named method of the given object with the provided arguments.</doc>
+<status status="PASS" start="2026-05-08T21:25:38.399299" elapsed="0.000000"/>
+</kw>
+<kw name="Call Method" owner="BuiltIn">
+<arg>${options}</arg>
+<arg>add_argument</arg>
+<arg>--disable-dev-shm-usage</arg>
+<doc>Calls the named method of the given object with the provided arguments.</doc>
+<status status="PASS" start="2026-05-08T21:25:38.399299" elapsed="0.000000"/>
+</kw>
+<kw name="Call Method" owner="BuiltIn">
+<arg>${options}</arg>
+<arg>add_argument</arg>
+<arg>--disable-gpu</arg>
+<doc>Calls the named method of the given object with the provided arguments.</doc>
+<status status="PASS" start="2026-05-08T21:25:38.399299" elapsed="0.000000"/>
+</kw>
+<kw name="Open Browser" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:38.400386" level="INFO">Opening browser 'chrome' to base url 'http://localhost:5173'.</msg>
+<arg>${FRONTEND_URL}</arg>
+<arg>${BROWSER}</arg>
+<arg>options=${options}</arg>
+<doc>Opens a new browser instance to the optional ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:25:38.400386" elapsed="1.364011"/>
+</kw>
+<kw name="Maximize Browser Window" owner="SeleniumLibrary">
+<doc>Maximizes current browser window.</doc>
+<status status="PASS" start="2026-05-08T21:25:39.764397" elapsed="0.048431"/>
+</kw>
+<status status="PASS" start="2026-05-08T21:25:38.398284" elapsed="1.415056"/>
+</kw>
+<test id="s1-s1-t1" name="TC41 - Login Page Renders Correctly" line="53">
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:39.813851" level="INFO">Opening url 'http://localhost:5173/login'</msg>
+<arg>${FRONTEND_URL}/login</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:25:39.813851" elapsed="0.043126"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>css=input[type="email"]</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:25:39.856977" elapsed="0.016249"/>
+</kw>
+<kw name="Element Should Be Visible" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:39.883931" level="INFO">Element 'css=input[type="password"]' is displayed.</msg>
+<arg>css=input[type="password"]</arg>
+<doc>Verifies that the element identified by ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:25:39.874028" elapsed="0.010908"/>
+</kw>
+<kw name="Page Should Contain" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:39.894018" level="INFO">Current page contains text 'Log in'.</msg>
+<arg>Log in</arg>
+<doc>Verifies that current page contains ``text``.</doc>
+<status status="PASS" start="2026-05-08T21:25:39.884936" elapsed="0.009082"/>
+</kw>
+<doc>Login page loads with email and password fields</doc>
+<tag>auth</tag>
+<tag>happy_path</tag>
+<tag>ui</tag>
+<status status="PASS" start="2026-05-08T21:25:39.813340" elapsed="0.080678"/>
+</test>
+<test id="s1-s1-t2" name="TC42 - Login With Valid Credentials Succeeds" line="61">
+<kw name="Login As">
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:39.896018" level="INFO">Executing JavaScript:
+window.localStorage.clear()
+Without any arguments.</msg>
+<arg>window.localStorage.clear()</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-05-08T21:25:39.896018" elapsed="0.004127"/>
+</kw>
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:39.901146" level="INFO">Executing JavaScript:
+window.sessionStorage.clear()
+Without any arguments.</msg>
+<arg>window.sessionStorage.clear()</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-05-08T21:25:39.901146" elapsed="0.002756"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:39.903902" level="INFO">Opening url 'http://localhost:5173/login'</msg>
+<arg>${FRONTEND_URL}/login</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:25:39.903902" elapsed="0.032285"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:25:41.937499" level="INFO">Slept 2 seconds.</msg>
+<arg>2s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:25:39.936187" elapsed="2.001312"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>css=input[type="email"]</arg>
+<arg>timeout=15s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:25:41.937499" elapsed="0.011027"/>
+</kw>
+<kw name="Clear Element Text" owner="SeleniumLibrary">
+<arg>css=input[type="email"]</arg>
+<doc>Clears the value of the text-input-element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:25:41.948526" elapsed="0.038529"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:41.987055" level="INFO">Typing text 'attendee1@eventnest.com' into text field 'css=input[type="email"]'.</msg>
+<arg>css=input[type="email"]</arg>
+<arg>${email}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:25:41.987055" elapsed="0.071480"/>
+</kw>
+<kw name="Clear Element Text" owner="SeleniumLibrary">
+<arg>css=input[type="password"]</arg>
+<doc>Clears the value of the text-input-element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:25:42.059538" elapsed="0.020863"/>
+</kw>
+<kw name="Input Password" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:42.080401" level="INFO">Typing password into text field 'css=input[type="password"]'.</msg>
+<msg time="2026-05-08T21:25:42.109437" level="INFO">Temporally setting log level to: NONE</msg>
+<arg>css=input[type="password"]</arg>
+<arg>${password}</arg>
+<doc>Types the given password into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:25:42.080401" elapsed="0.070501"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:25:42.150902" elapsed="0.010029"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:42.160931" level="INFO">Clicking element 'xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]'.</msg>
+<arg>xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:25:42.160931" elapsed="0.036421"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:25:46.198502" level="INFO">Slept 4 seconds.</msg>
+<arg>4s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:25:42.197352" elapsed="4.001150"/>
+</kw>
+<arg>${ATTENDEE_EMAIL}</arg>
+<arg>${ATTENDEE_PASSWORD}</arg>
+<status status="PASS" start="2026-05-08T21:25:39.896018" elapsed="6.302484"/>
+</kw>
+<kw name="Wait Until Page Contains" owner="SeleniumLibrary">
+<arg>My Tickets</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until ``text`` appears on the current page.</doc>
+<status status="PASS" start="2026-05-08T21:25:46.198502" elapsed="0.005332"/>
+</kw>
+<doc>User can log in through the UI</doc>
+<tag>auth</tag>
+<tag>happy_path</tag>
+<tag>ui</tag>
+<status status="PASS" start="2026-05-08T21:25:39.895018" elapsed="6.308816"/>
+</test>
+<test id="s1-s1-t3" name="TC43 - Login With Invalid Credentials Shows Error" line="67">
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:46.205342" level="INFO">Executing JavaScript:
+window.localStorage.clear()
+Without any arguments.</msg>
+<arg>window.localStorage.clear()</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-05-08T21:25:46.205342" elapsed="0.003351"/>
+</kw>
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:46.209695" level="INFO">Executing JavaScript:
+window.sessionStorage.clear()
+Without any arguments.</msg>
+<arg>window.sessionStorage.clear()</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-05-08T21:25:46.209695" elapsed="0.003502"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:46.213961" level="INFO">Opening url 'http://localhost:5173/login'</msg>
+<arg>${FRONTEND_URL}/login</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:25:46.213961" elapsed="0.035315"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:25:48.249864" level="INFO">Slept 2 seconds.</msg>
+<arg>2s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:25:46.249276" elapsed="2.000588"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>css=input[type="email"]</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:25:48.249864" elapsed="0.028151"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:48.278015" level="INFO">Typing text 'wrong@email.com' into text field 'css=input[type="email"]'.</msg>
+<arg>css=input[type="email"]</arg>
+<arg>wrong@email.com</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:25:48.278015" elapsed="0.034954"/>
+</kw>
+<kw name="Input Password" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:48.313975" level="INFO">Typing password into text field 'css=input[type="password"]'.</msg>
+<msg time="2026-05-08T21:25:48.332359" level="INFO">Temporally setting log level to: NONE</msg>
+<arg>css=input[type="password"]</arg>
+<arg>wrongpassword</arg>
+<doc>Types the given password into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:25:48.313975" elapsed="0.045649"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//button[contains(.,'Log in') or contains(.,'Login')]</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:25:48.360625" elapsed="0.009385"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:48.371011" level="INFO">Clicking element 'xpath=//button[contains(.,'Log in') or contains(.,'Login')]'.</msg>
+<arg>xpath=//button[contains(.,'Log in') or contains(.,'Login')]</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:25:48.371011" elapsed="0.026056"/>
+</kw>
+<kw name="Wait Until Page Contains" owner="SeleniumLibrary">
+<arg>Invalid email or password</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until ``text`` appears on the current page.</doc>
+<status status="PASS" start="2026-05-08T21:25:48.397067" elapsed="0.507489"/>
+</kw>
+<doc>Invalid login shows an error message</doc>
+<tag>auth</tag>
+<tag>error_handling</tag>
+<tag>ui</tag>
+<status status="PASS" start="2026-05-08T21:25:46.205342" elapsed="2.699214"/>
+</test>
+<test id="s1-s1-t4" name="TC44 - Protected Route Redirects To Login" line="84">
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:48.905556" level="INFO">Executing JavaScript:
+window.localStorage.clear()
+Without any arguments.</msg>
+<arg>window.localStorage.clear()</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-05-08T21:25:48.904556" elapsed="0.003303"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:48.907859" level="INFO">Opening url 'http://localhost:5173/my-tickets'</msg>
+<arg>${FRONTEND_URL}/my-tickets</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:25:48.907859" elapsed="0.035721"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:25:50.944203" level="INFO">Slept 2 seconds.</msg>
+<arg>2s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:25:48.943580" elapsed="2.000623"/>
+</kw>
+<kw name="Location Should Contain" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:50.946213" level="INFO">Current location contains 'login'.</msg>
+<arg>login</arg>
+<doc>Verifies that the current URL contains ``expected``.</doc>
+<status status="PASS" start="2026-05-08T21:25:50.944203" elapsed="0.002010"/>
+</kw>
+<doc>Accessing my-tickets while logged out redirects to login</doc>
+<tag>auth</tag>
+<tag>security</tag>
+<tag>ui</tag>
+<status status="PASS" start="2026-05-08T21:25:48.904556" elapsed="2.042658"/>
+</test>
+<test id="s1-s1-t5" name="TC45 - Event List Page Loads With Events" line="94">
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:50.947214" level="INFO">Opening url 'http://localhost:5173/events'</msg>
+<arg>${FRONTEND_URL}/events</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:25:50.947214" elapsed="0.029933"/>
+</kw>
+<kw name="Wait Until Page Contains Element" owner="SeleniumLibrary">
+<arg>css=.card</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until the element ``locator`` appears on the current page.</doc>
+<status status="PASS" start="2026-05-08T21:25:50.977147" elapsed="1.568802"/>
+</kw>
+<kw name="Page Should Not Contain" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:56.644178" level="INFO">Current page does not contain text 'No events'.</msg>
+<arg>No events</arg>
+<doc>Verifies the current page does not contain ``text``.</doc>
+<status status="PASS" start="2026-05-08T21:25:52.546950" elapsed="4.098237"/>
+</kw>
+<doc>Public event listing page shows approved events</doc>
+<tag>events</tag>
+<tag>happy_path</tag>
+<tag>ui</tag>
+<status status="PASS" start="2026-05-08T21:25:50.947214" elapsed="5.697973"/>
+</test>
+<test id="s1-s1-t6" name="TC46 - Search Bar Filters Events" line="101">
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:56.645187" level="INFO">Opening url 'http://localhost:5173/events'</msg>
+<arg>${FRONTEND_URL}/events</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:25:56.645187" elapsed="0.033207"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>css=input[type="search"],input[placeholder*="Search"]</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:25:56.678394" elapsed="0.011916"/>
+</kw>
+<kw name="Get WebElement" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:56.696401" level="INFO">${search_box} = &lt;selenium.webdriver.remote.webelement.WebElement (session="1da28fef445df52a663faab993a2c200", element="f.83D9CFBD8B3F69A9D58666EE30BF3ADD.d.78BFCCDF43BA117DDB544DDC676D561B.e.287")&gt;</msg>
+<var>${search_box}</var>
+<arg>css=input[type="search"],input[placeholder*="Search"]</arg>
+<doc>Returns the first WebElement matching the given ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:25:56.691319" elapsed="0.005082"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:56.696401" level="INFO">Typing text 'AI' into text field '&lt;selenium.webdriver.remote.webelement.WebElement (session="1da28fef445df52a663faab993a2c200", element="f.83D9CFBD8B3F69A9D58666EE30BF3ADD.d.78BFCCDF43BA117DDB544DDC676D561B.e.287")&gt;'.</msg>
+<arg>${search_box}</arg>
+<arg>AI</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:25:56.696401" elapsed="0.046152"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:25:58.743532" level="INFO">Slept 2 seconds.</msg>
+<arg>2s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:25:56.743057" elapsed="2.000475"/>
+</kw>
+<kw name="Page Should Contain" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:58.750178" level="INFO">Current page contains text 'AI'.</msg>
+<arg>AI</arg>
+<doc>Verifies that current page contains ``text``.</doc>
+<status status="PASS" start="2026-05-08T21:25:58.743532" elapsed="0.006646"/>
+</kw>
+<doc>Typing in search box filters visible events</doc>
+<tag>events</tag>
+<tag>happy_path</tag>
+<tag>ui</tag>
+<status status="PASS" start="2026-05-08T21:25:56.645187" elapsed="2.104991"/>
+</test>
+<test id="s1-s1-t7" name="TC47 - Event Detail Page Shows Full Information" line="111">
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:25:58.751178" level="INFO">Opening url 'http://localhost:5173/events'</msg>
+<arg>${FRONTEND_URL}/events</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:25:58.750178" elapsed="0.029862"/>
+</kw>
+<kw name="Wait Until Page Contains Element" owner="SeleniumLibrary">
+<arg>css=.card</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until the element ``locator`` appears on the current page.</doc>
+<status status="PASS" start="2026-05-08T21:25:58.780040" elapsed="1.566201"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:00.346241" level="INFO">Clicking element 'css=.card:first-child a, .card:first-child'.</msg>
+<arg>css=.card:first-child a, .card:first-child</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:00.346241" elapsed="0.060110"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:26:02.406670" level="INFO">Slept 2 seconds.</msg>
+<arg>2s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:26:00.406351" elapsed="2.000319"/>
+</kw>
+<kw name="Page Should Contain" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:02.415000" level="INFO">Current page contains text 'About this event'.</msg>
+<arg>About this event</arg>
+<doc>Verifies that current page contains ``text``.</doc>
+<status status="PASS" start="2026-05-08T21:26:02.406670" elapsed="0.008330"/>
+</kw>
+<doc>Clicking an event shows full detail page</doc>
+<tag>events</tag>
+<tag>happy_path</tag>
+<tag>ui</tag>
+<status status="PASS" start="2026-05-08T21:25:58.750178" elapsed="3.664822"/>
+</test>
+<test id="s1-s1-t8" name="TC48 - Map Renders For In-Person Event" line="120">
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:02.416000" level="INFO">Opening url 'http://localhost:5173/events/ai-ml-summit-2026'</msg>
+<arg>${FRONTEND_URL}/events/ai-ml-summit-2026</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:26:02.416000" elapsed="0.029508"/>
+</kw>
+<kw name="Wait Until Page Contains" owner="SeleniumLibrary">
+<arg>Location</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until ``text`` appears on the current page.</doc>
+<status status="PASS" start="2026-05-08T21:26:02.445508" elapsed="1.065259"/>
+</kw>
+<kw name="Wait Until Page Contains Element" owner="SeleniumLibrary">
+<arg>css=.leaflet-container</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until the element ``locator`` appears on the current page.</doc>
+<status status="PASS" start="2026-05-08T21:26:03.510767" elapsed="0.007185"/>
+</kw>
+<kw name="Element Should Be Visible" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:03.527335" level="INFO">Element 'css=.leaflet-container' is displayed.</msg>
+<arg>css=.leaflet-container</arg>
+<doc>Verifies that the element identified by ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:26:03.517952" elapsed="0.010375"/>
+</kw>
+<doc>In-person event detail page shows a map</doc>
+<tag>events</tag>
+<tag>map</tag>
+<tag>ui</tag>
+<status status="PASS" start="2026-05-08T21:26:02.416000" elapsed="1.112327"/>
+</test>
+<test id="s1-s1-t9" name="TC49 - My Tickets Page Shows Registered Events" line="131">
+<kw name="Login As">
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:03.529502" level="INFO">Executing JavaScript:
+window.localStorage.clear()
+Without any arguments.</msg>
+<arg>window.localStorage.clear()</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-05-08T21:26:03.529502" elapsed="0.002015"/>
+</kw>
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:03.532517" level="INFO">Executing JavaScript:
+window.sessionStorage.clear()
+Without any arguments.</msg>
+<arg>window.sessionStorage.clear()</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-05-08T21:26:03.531517" elapsed="0.003214"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:03.534731" level="INFO">Opening url 'http://localhost:5173/login'</msg>
+<arg>${FRONTEND_URL}/login</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:26:03.534731" elapsed="0.029347"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:26:05.564790" level="INFO">Slept 2 seconds.</msg>
+<arg>2s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:26:03.564078" elapsed="2.000712"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>css=input[type="email"]</arg>
+<arg>timeout=15s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:26:05.564790" elapsed="0.008316"/>
+</kw>
+<kw name="Clear Element Text" owner="SeleniumLibrary">
+<arg>css=input[type="email"]</arg>
+<doc>Clears the value of the text-input-element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:05.573106" elapsed="0.011499"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:05.585597" level="INFO">Typing text 'attendee1@eventnest.com' into text field 'css=input[type="email"]'.</msg>
+<arg>css=input[type="email"]</arg>
+<arg>${email}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:05.584605" elapsed="0.033473"/>
+</kw>
+<kw name="Clear Element Text" owner="SeleniumLibrary">
+<arg>css=input[type="password"]</arg>
+<doc>Clears the value of the text-input-element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:05.618078" elapsed="0.015305"/>
+</kw>
+<kw name="Input Password" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:05.633383" level="INFO">Typing password into text field 'css=input[type="password"]'.</msg>
+<msg time="2026-05-08T21:26:05.654100" level="INFO">Temporally setting log level to: NONE</msg>
+<arg>css=input[type="password"]</arg>
+<arg>${password}</arg>
+<doc>Types the given password into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:05.633383" elapsed="0.043437"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:26:05.676820" elapsed="0.006291"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:05.684127" level="INFO">Clicking element 'xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]'.</msg>
+<arg>xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:05.684127" elapsed="0.024526"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:26:09.709155" level="INFO">Slept 4 seconds.</msg>
+<arg>4s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:26:05.708653" elapsed="4.000502"/>
+</kw>
+<arg>${ATTENDEE_EMAIL}</arg>
+<arg>${ATTENDEE_PASSWORD}</arg>
+<status status="PASS" start="2026-05-08T21:26:03.528988" elapsed="6.180167"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:09.710161" level="INFO">Opening url 'http://localhost:5173/my-tickets'</msg>
+<arg>${FRONTEND_URL}/my-tickets</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:26:09.709155" elapsed="0.030043"/>
+</kw>
+<kw name="Wait Until Page Contains" owner="SeleniumLibrary">
+<arg>My Tickets</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until ``text`` appears on the current page.</doc>
+<status status="PASS" start="2026-05-08T21:26:09.739198" elapsed="0.012071"/>
+</kw>
+<kw name="Page Should Contain" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:09.770623" level="INFO">Current page contains text 'My Tickets'.</msg>
+<arg>My Tickets</arg>
+<doc>Verifies that current page contains ``text``.</doc>
+<status status="PASS" start="2026-05-08T21:26:09.751269" elapsed="0.019354"/>
+</kw>
+<doc>Attendee can view their registered events</doc>
+<tag>attendee</tag>
+<tag>happy_path</tag>
+<tag>ui</tag>
+<status status="PASS" start="2026-05-08T21:26:03.528988" elapsed="6.241635"/>
+</test>
+<test id="s1-s1-t10" name="TC50 - Google Calendar Button Visible On Confirmed Ticket" line="139">
+<kw name="Login As">
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:09.771631" level="INFO">Executing JavaScript:
+window.localStorage.clear()
+Without any arguments.</msg>
+<arg>window.localStorage.clear()</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-05-08T21:26:09.771631" elapsed="0.003851"/>
+</kw>
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:09.776483" level="INFO">Executing JavaScript:
+window.sessionStorage.clear()
+Without any arguments.</msg>
+<arg>window.sessionStorage.clear()</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-05-08T21:26:09.775482" elapsed="0.006505"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:09.781987" level="INFO">Opening url 'http://localhost:5173/login'</msg>
+<arg>${FRONTEND_URL}/login</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:26:09.781987" elapsed="0.039507"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:26:11.822494" level="INFO">Slept 2 seconds.</msg>
+<arg>2s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:26:09.822124" elapsed="2.000370"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>css=input[type="email"]</arg>
+<arg>timeout=15s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:26:11.822494" elapsed="0.008618"/>
+</kw>
+<kw name="Clear Element Text" owner="SeleniumLibrary">
+<arg>css=input[type="email"]</arg>
+<doc>Clears the value of the text-input-element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:11.831112" elapsed="0.011113"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:11.843229" level="INFO">Typing text 'attendee1@eventnest.com' into text field 'css=input[type="email"]'.</msg>
+<arg>css=input[type="email"]</arg>
+<arg>${email}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:11.843229" elapsed="0.032130"/>
+</kw>
+<kw name="Clear Element Text" owner="SeleniumLibrary">
+<arg>css=input[type="password"]</arg>
+<doc>Clears the value of the text-input-element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:11.875359" elapsed="0.017620"/>
+</kw>
+<kw name="Input Password" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:11.892979" level="INFO">Typing password into text field 'css=input[type="password"]'.</msg>
+<msg time="2026-05-08T21:26:11.907008" level="INFO">Temporally setting log level to: NONE</msg>
+<arg>css=input[type="password"]</arg>
+<arg>${password}</arg>
+<doc>Types the given password into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:11.892979" elapsed="0.033998"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:26:11.927977" elapsed="0.006815"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:11.935791" level="INFO">Clicking element 'xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]'.</msg>
+<arg>xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:11.935791" elapsed="0.025696"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:26:15.961958" level="INFO">Slept 4 seconds.</msg>
+<arg>4s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:26:11.961487" elapsed="4.000471"/>
+</kw>
+<arg>${ATTENDEE_EMAIL}</arg>
+<arg>${ATTENDEE_PASSWORD}</arg>
+<status status="PASS" start="2026-05-08T21:26:09.771631" elapsed="6.190327"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:15.962460" level="INFO">Opening url 'http://localhost:5173/my-tickets'</msg>
+<arg>${FRONTEND_URL}/my-tickets</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:26:15.962460" elapsed="0.033355"/>
+</kw>
+<kw name="Wait Until Page Contains Element" owner="SeleniumLibrary">
+<arg>css=.card</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until the element ``locator`` appears on the current page.</doc>
+<status status="PASS" start="2026-05-08T21:26:15.995815" elapsed="0.560980"/>
+</kw>
+<kw name="Page Should Contain" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:16.564978" level="INFO">Current page contains text 'Add to Calendar'.</msg>
+<arg>Add to Calendar</arg>
+<doc>Verifies that current page contains ``text``.</doc>
+<status status="PASS" start="2026-05-08T21:26:16.557796" elapsed="0.007182"/>
+</kw>
+<doc>Add to Calendar link is visible on confirmed tickets</doc>
+<tag>attendee</tag>
+<tag>calendar</tag>
+<tag>ui</tag>
+<status status="PASS" start="2026-05-08T21:26:09.770623" elapsed="6.794355"/>
+</test>
+<test id="s1-s1-t11" name="TC51 - Cancel Registration Button Works" line="147">
+<kw name="Login As">
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:16.565979" level="INFO">Executing JavaScript:
+window.localStorage.clear()
+Without any arguments.</msg>
+<arg>window.localStorage.clear()</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-05-08T21:26:16.565979" elapsed="0.002508"/>
+</kw>
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:16.568487" level="INFO">Executing JavaScript:
+window.sessionStorage.clear()
+Without any arguments.</msg>
+<arg>window.sessionStorage.clear()</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-05-08T21:26:16.568487" elapsed="0.002000"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:16.571487" level="INFO">Opening url 'http://localhost:5173/login'</msg>
+<arg>${FRONTEND_URL}/login</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:26:16.570487" elapsed="0.029897"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:26:18.600819" level="INFO">Slept 2 seconds.</msg>
+<arg>2s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:26:16.600384" elapsed="2.000435"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>css=input[type="email"]</arg>
+<arg>timeout=15s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:26:18.600819" elapsed="0.010298"/>
+</kw>
+<kw name="Clear Element Text" owner="SeleniumLibrary">
+<arg>css=input[type="email"]</arg>
+<doc>Clears the value of the text-input-element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:18.611117" elapsed="0.012805"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:18.623922" level="INFO">Typing text 'attendee1@eventnest.com' into text field 'css=input[type="email"]'.</msg>
+<arg>css=input[type="email"]</arg>
+<arg>${email}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:18.623922" elapsed="0.036415"/>
+</kw>
+<kw name="Clear Element Text" owner="SeleniumLibrary">
+<arg>css=input[type="password"]</arg>
+<doc>Clears the value of the text-input-element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:18.660337" elapsed="0.016736"/>
+</kw>
+<kw name="Input Password" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:18.677073" level="INFO">Typing password into text field 'css=input[type="password"]'.</msg>
+<msg time="2026-05-08T21:26:18.692533" level="INFO">Temporally setting log level to: NONE</msg>
+<arg>css=input[type="password"]</arg>
+<arg>${password}</arg>
+<doc>Types the given password into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:18.677073" elapsed="0.041754"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:26:18.719826" elapsed="0.007819"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:18.727645" level="INFO">Clicking element 'xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]'.</msg>
+<arg>xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:18.727645" elapsed="0.030715"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:26:22.759455" level="INFO">Slept 4 seconds.</msg>
+<arg>4s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:26:18.758360" elapsed="4.001095"/>
+</kw>
+<arg>${ATTENDEE_EMAIL}</arg>
+<arg>${ATTENDEE_PASSWORD}</arg>
+<status status="PASS" start="2026-05-08T21:26:16.564978" elapsed="6.194477"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:22.759455" level="INFO">Opening url 'http://localhost:5173/my-tickets'</msg>
+<arg>${FRONTEND_URL}/my-tickets</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:26:22.759455" elapsed="0.032065"/>
+</kw>
+<kw name="Wait Until Page Contains Element" owner="SeleniumLibrary">
+<arg>css=.card</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until the element ``locator`` appears on the current page.</doc>
+<status status="PASS" start="2026-05-08T21:26:22.791520" elapsed="0.562581"/>
+</kw>
+<kw name="Run Keyword And Return Status" owner="BuiltIn">
+<kw name="Page Should Contain" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:23.365866" level="INFO">Current page contains text 'Cancel'.</msg>
+<arg>Cancel</arg>
+<doc>Verifies that current page contains ``text``.</doc>
+<status status="PASS" start="2026-05-08T21:26:23.355611" elapsed="0.010255"/>
+</kw>
+<msg time="2026-05-08T21:26:23.365866" level="INFO">${cancel_visible} = True</msg>
+<var>${cancel_visible}</var>
+<arg>Page Should Contain</arg>
+<arg>Cancel</arg>
+<doc>Runs the specified keyword and returns the status as a Boolean value.</doc>
+<status status="PASS" start="2026-05-08T21:26:23.354101" elapsed="0.011765"/>
+</kw>
+<kw name="Skip If" owner="BuiltIn">
+<arg>not ${cancel_visible}</arg>
+<arg>No cancellable tickets found</arg>
+<doc>Skips the rest of the current test if the ``condition`` is True.</doc>
+<status status="PASS" start="2026-05-08T21:26:23.365866" elapsed="0.000000"/>
+</kw>
+<doc>Attendee can cancel a registration from My Tickets</doc>
+<tag>attendee</tag>
+<tag>happy_path</tag>
+<tag>ui</tag>
+<status status="PASS" start="2026-05-08T21:26:16.564978" elapsed="6.800888"/>
+</test>
+<test id="s1-s1-t12" name="TC52 - Organizer Can See My Events Page" line="159">
+<kw name="Login As">
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:23.367383" level="INFO">Executing JavaScript:
+window.localStorage.clear()
+Without any arguments.</msg>
+<arg>window.localStorage.clear()</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-05-08T21:26:23.367383" elapsed="0.002007"/>
+</kw>
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:23.370390" level="INFO">Executing JavaScript:
+window.sessionStorage.clear()
+Without any arguments.</msg>
+<arg>window.sessionStorage.clear()</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-05-08T21:26:23.369390" elapsed="0.001999"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:23.371389" level="INFO">Opening url 'http://localhost:5173/login'</msg>
+<arg>${FRONTEND_URL}/login</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:26:23.371389" elapsed="0.027911"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:26:25.400823" level="INFO">Slept 2 seconds.</msg>
+<arg>2s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:26:23.399300" elapsed="2.001523"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>css=input[type="email"]</arg>
+<arg>timeout=15s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:26:25.401326" elapsed="0.008329"/>
+</kw>
+<kw name="Clear Element Text" owner="SeleniumLibrary">
+<arg>css=input[type="email"]</arg>
+<doc>Clears the value of the text-input-element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:25.409655" elapsed="0.014296"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:25.423951" level="INFO">Typing text 'organizer1@eventnest.com' into text field 'css=input[type="email"]'.</msg>
+<arg>css=input[type="email"]</arg>
+<arg>${email}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:25.423951" elapsed="0.033138"/>
+</kw>
+<kw name="Clear Element Text" owner="SeleniumLibrary">
+<arg>css=input[type="password"]</arg>
+<doc>Clears the value of the text-input-element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:25.458593" elapsed="0.022367"/>
+</kw>
+<kw name="Input Password" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:25.480960" level="INFO">Typing password into text field 'css=input[type="password"]'.</msg>
+<msg time="2026-05-08T21:26:25.498305" level="INFO">Temporally setting log level to: NONE</msg>
+<arg>css=input[type="password"]</arg>
+<arg>${password}</arg>
+<doc>Types the given password into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:25.480960" elapsed="0.041200"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:26:25.523178" elapsed="0.007681"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:25.530859" level="INFO">Clicking element 'xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]'.</msg>
+<arg>xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:25.530859" elapsed="0.032213"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:26:29.564388" level="INFO">Slept 4 seconds.</msg>
+<arg>4s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:26:25.563815" elapsed="4.000573"/>
+</kw>
+<arg>${ORGANIZER_EMAIL}</arg>
+<arg>${ORGANIZER_PASSWORD}</arg>
+<status status="PASS" start="2026-05-08T21:26:23.367383" elapsed="6.197005"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:29.564388" level="INFO">Opening url 'http://localhost:5173/organizer/events'</msg>
+<arg>${FRONTEND_URL}/organizer/events</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:26:29.564388" elapsed="0.029540"/>
+</kw>
+<kw name="Wait Until Page Contains" owner="SeleniumLibrary">
+<arg>My Events</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until ``text`` appears on the current page.</doc>
+<status status="PASS" start="2026-05-08T21:26:29.593928" elapsed="0.009915"/>
+</kw>
+<kw name="Page Should Contain" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:29.614524" level="INFO">Current page contains text 'My Events'.</msg>
+<arg>My Events</arg>
+<doc>Verifies that current page contains ``text``.</doc>
+<status status="PASS" start="2026-05-08T21:26:29.603843" elapsed="0.010681"/>
+</kw>
+<doc>Organizer My Events page loads with their events</doc>
+<tag>happy_path</tag>
+<tag>organizer</tag>
+<tag>ui</tag>
+<status status="PASS" start="2026-05-08T21:26:23.367383" elapsed="6.248140"/>
+</test>
+<test id="s1-s1-t13" name="TC53 - Create Event Form Validates Past Dates" line="167">
+<kw name="Login As">
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:29.617106" level="INFO">Executing JavaScript:
+window.localStorage.clear()
+Without any arguments.</msg>
+<arg>window.localStorage.clear()</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-05-08T21:26:29.617106" elapsed="0.002569"/>
+</kw>
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:29.619675" level="INFO">Executing JavaScript:
+window.sessionStorage.clear()
+Without any arguments.</msg>
+<arg>window.sessionStorage.clear()</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-05-08T21:26:29.619675" elapsed="0.003000"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:29.623178" level="INFO">Opening url 'http://localhost:5173/login'</msg>
+<arg>${FRONTEND_URL}/login</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:26:29.623178" elapsed="0.030790"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:26:31.656086" level="INFO">Slept 2 seconds.</msg>
+<arg>2s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:26:29.655481" elapsed="2.000605"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>css=input[type="email"]</arg>
+<arg>timeout=15s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:26:31.656086" elapsed="0.008020"/>
+</kw>
+<kw name="Clear Element Text" owner="SeleniumLibrary">
+<arg>css=input[type="email"]</arg>
+<doc>Clears the value of the text-input-element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:31.664106" elapsed="0.012141"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:31.676247" level="INFO">Typing text 'organizer1@eventnest.com' into text field 'css=input[type="email"]'.</msg>
+<arg>css=input[type="email"]</arg>
+<arg>${email}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:31.676247" elapsed="0.034088"/>
+</kw>
+<kw name="Clear Element Text" owner="SeleniumLibrary">
+<arg>css=input[type="password"]</arg>
+<doc>Clears the value of the text-input-element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:31.711334" elapsed="0.013379"/>
+</kw>
+<kw name="Input Password" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:31.725713" level="INFO">Typing password into text field 'css=input[type="password"]'.</msg>
+<msg time="2026-05-08T21:26:31.741453" level="INFO">Temporally setting log level to: NONE</msg>
+<arg>css=input[type="password"]</arg>
+<arg>${password}</arg>
+<doc>Types the given password into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:31.724713" elapsed="0.044069"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:26:31.768782" elapsed="0.007240"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:31.777013" level="INFO">Clicking element 'xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]'.</msg>
+<arg>xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:31.777013" elapsed="0.032600"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:26:35.809918" level="INFO">Slept 4 seconds.</msg>
+<arg>4s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:26:31.809613" elapsed="4.000305"/>
+</kw>
+<arg>${ORGANIZER_EMAIL}</arg>
+<arg>${ORGANIZER_PASSWORD}</arg>
+<status status="PASS" start="2026-05-08T21:26:29.617106" elapsed="6.192812"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:35.809918" level="INFO">Opening url 'http://localhost:5173/organizer/events/create'</msg>
+<arg>${FRONTEND_URL}/organizer/events/create</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:26:35.809918" elapsed="0.030684"/>
+</kw>
+<kw name="Wait Until Page Contains Element" owner="SeleniumLibrary">
+<arg>xpath=//h1[text()='Create Event']</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until the element ``locator`` appears on the current page.</doc>
+<status status="PASS" start="2026-05-08T21:26:35.840602" elapsed="0.013328"/>
+</kw>
+<kw name="Wait Until Page Contains" owner="SeleniumLibrary">
+<arg>Start Date &amp; Time</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until ``text`` appears on the current page.</doc>
+<status status="PASS" start="2026-05-08T21:26:35.855440" elapsed="0.007025"/>
+</kw>
+<kw name="Wait Until Page Contains Element" owner="SeleniumLibrary">
+<arg>css=input[type="datetime-local"]</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until the element ``locator`` appears on the current page.</doc>
+<status status="PASS" start="2026-05-08T21:26:35.862465" elapsed="0.006268"/>
+</kw>
+<kw name="Page Should Contain" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:35.875974" level="INFO">Current page contains text 'Create Event'.</msg>
+<arg>Create Event</arg>
+<doc>Verifies that current page contains ``text``.</doc>
+<status status="PASS" start="2026-05-08T21:26:35.868733" elapsed="0.007241"/>
+</kw>
+<doc>Create event form prevents selecting past dates</doc>
+<tag>organizer</tag>
+<tag>ui</tag>
+<tag>validation</tag>
+<status status="PASS" start="2026-05-08T21:26:29.616523" elapsed="6.260451"/>
+</test>
+<test id="s1-s1-t14" name="TC54 - Send Reminders Button Visible On Attendee List" line="177">
+<kw name="Login As">
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:35.877974" level="INFO">Executing JavaScript:
+window.localStorage.clear()
+Without any arguments.</msg>
+<arg>window.localStorage.clear()</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-05-08T21:26:35.877974" elapsed="0.002272"/>
+</kw>
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:35.880246" level="INFO">Executing JavaScript:
+window.sessionStorage.clear()
+Without any arguments.</msg>
+<arg>window.sessionStorage.clear()</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-05-08T21:26:35.880246" elapsed="0.001999"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:35.883269" level="INFO">Opening url 'http://localhost:5173/login'</msg>
+<arg>${FRONTEND_URL}/login</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:26:35.882245" elapsed="0.027690"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:26:37.911796" level="INFO">Slept 2 seconds.</msg>
+<arg>2s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:26:35.909935" elapsed="2.001861"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>css=input[type="email"]</arg>
+<arg>timeout=15s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:26:37.911796" elapsed="0.008689"/>
+</kw>
+<kw name="Clear Element Text" owner="SeleniumLibrary">
+<arg>css=input[type="email"]</arg>
+<doc>Clears the value of the text-input-element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:37.920485" elapsed="0.011158"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:37.932643" level="INFO">Typing text 'organizer1@eventnest.com' into text field 'css=input[type="email"]'.</msg>
+<arg>css=input[type="email"]</arg>
+<arg>${email}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:37.932643" elapsed="0.033924"/>
+</kw>
+<kw name="Clear Element Text" owner="SeleniumLibrary">
+<arg>css=input[type="password"]</arg>
+<doc>Clears the value of the text-input-element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:37.966567" elapsed="0.019304"/>
+</kw>
+<kw name="Input Password" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:37.985871" level="INFO">Typing password into text field 'css=input[type="password"]'.</msg>
+<msg time="2026-05-08T21:26:38.006245" level="INFO">Temporally setting log level to: NONE</msg>
+<arg>css=input[type="password"]</arg>
+<arg>${password}</arg>
+<doc>Types the given password into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:37.985871" elapsed="0.043450"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:26:38.029321" elapsed="0.006726"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:38.036047" level="INFO">Clicking element 'xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]'.</msg>
+<arg>xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:38.036047" elapsed="0.030326"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:26:42.066903" level="INFO">Slept 4 seconds.</msg>
+<arg>4s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:26:38.066373" elapsed="4.000530"/>
+</kw>
+<arg>${ORGANIZER_EMAIL}</arg>
+<arg>${ORGANIZER_PASSWORD}</arg>
+<status status="PASS" start="2026-05-08T21:26:35.876974" elapsed="6.189929"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:42.066903" level="INFO">Opening url 'http://localhost:5173/organizer/events'</msg>
+<arg>${FRONTEND_URL}/organizer/events</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:26:42.066903" elapsed="0.030170"/>
+</kw>
+<kw name="Wait Until Page Contains" owner="SeleniumLibrary">
+<arg>My Events</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until ``text`` appears on the current page.</doc>
+<status status="PASS" start="2026-05-08T21:26:42.097073" elapsed="0.008577"/>
+</kw>
+<kw name="Run Keyword And Return Status" owner="BuiltIn">
+<kw name="Wait Until Page Contains Element" owner="SeleniumLibrary">
+<arg>xpath=//a[contains(@href,'attendees')]</arg>
+<arg>timeout=5s</arg>
+<doc>Waits until the element ``locator`` appears on the current page.</doc>
+<status status="PASS" start="2026-05-08T21:26:42.105650" elapsed="0.505834"/>
+</kw>
+<msg time="2026-05-08T21:26:42.612485" level="INFO">${has_events} = True</msg>
+<var>${has_events}</var>
+<arg>Wait Until Page Contains Element</arg>
+<arg>xpath=//a[contains(@href,'attendees')]</arg>
+<arg>timeout=5s</arg>
+<doc>Runs the specified keyword and returns the status as a Boolean value.</doc>
+<status status="PASS" start="2026-05-08T21:26:42.105650" elapsed="0.506835"/>
+</kw>
+<kw name="Skip If" owner="BuiltIn">
+<arg>not ${has_events}</arg>
+<arg>No events available to check attendees</arg>
+<doc>Skips the rest of the current test if the ``condition`` is True.</doc>
+<status status="PASS" start="2026-05-08T21:26:42.612485" elapsed="0.000503"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:42.612988" level="INFO">Clicking element 'xpath=//a[contains(@href,'attendees')]'.</msg>
+<arg>xpath=//a[contains(@href,'attendees')]</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:42.612988" elapsed="0.042602"/>
+</kw>
+<kw name="Wait Until Page Contains" owner="SeleniumLibrary">
+<arg>Attendee List</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until ``text`` appears on the current page.</doc>
+<status status="PASS" start="2026-05-08T21:26:42.655590" elapsed="0.007513"/>
+</kw>
+<kw name="Page Should Contain" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:42.673040" level="INFO">Current page contains text 'Send Reminders'.</msg>
+<arg>Send Reminders</arg>
+<doc>Verifies that current page contains ``text``.</doc>
+<status status="PASS" start="2026-05-08T21:26:42.663103" elapsed="0.009937"/>
+</kw>
+<doc>Send Reminders button appears on event attendee page</doc>
+<tag>notifications</tag>
+<tag>organizer</tag>
+<tag>ui</tag>
+<status status="PASS" start="2026-05-08T21:26:35.876974" elapsed="6.796066"/>
+</test>
+<test id="s1-s1-t15" name="TC55 - Admin Dashboard Loads Pending Events" line="191">
+<kw name="Login As">
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:42.673735" level="INFO">Executing JavaScript:
+window.localStorage.clear()
+Without any arguments.</msg>
+<arg>window.localStorage.clear()</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-05-08T21:26:42.673735" elapsed="0.003007"/>
+</kw>
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:42.676742" level="INFO">Executing JavaScript:
+window.sessionStorage.clear()
+Without any arguments.</msg>
+<arg>window.sessionStorage.clear()</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-05-08T21:26:42.676742" elapsed="0.002000"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:42.679751" level="INFO">Opening url 'http://localhost:5173/login'</msg>
+<arg>${FRONTEND_URL}/login</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:26:42.679751" elapsed="0.026826"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:26:44.707975" level="INFO">Slept 2 seconds.</msg>
+<arg>2s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:26:42.707577" elapsed="2.000398"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>css=input[type="email"]</arg>
+<arg>timeout=15s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:26:44.707975" elapsed="0.007825"/>
+</kw>
+<kw name="Clear Element Text" owner="SeleniumLibrary">
+<arg>css=input[type="email"]</arg>
+<doc>Clears the value of the text-input-element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:44.715800" elapsed="0.014201"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:44.730001" level="INFO">Typing text 'aniket.naik.anil@gmail.com' into text field 'css=input[type="email"]'.</msg>
+<arg>css=input[type="email"]</arg>
+<arg>${email}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:44.730001" elapsed="0.033802"/>
+</kw>
+<kw name="Clear Element Text" owner="SeleniumLibrary">
+<arg>css=input[type="password"]</arg>
+<doc>Clears the value of the text-input-element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:44.765314" elapsed="0.013751"/>
+</kw>
+<kw name="Input Password" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:44.779065" level="INFO">Typing password into text field 'css=input[type="password"]'.</msg>
+<msg time="2026-05-08T21:26:44.797045" level="INFO">Temporally setting log level to: NONE</msg>
+<arg>css=input[type="password"]</arg>
+<arg>${password}</arg>
+<doc>Types the given password into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:44.779065" elapsed="0.041859"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:26:44.820924" elapsed="0.008056"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:44.828980" level="INFO">Clicking element 'xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]'.</msg>
+<arg>xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:44.828980" elapsed="0.028312"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:26:48.857834" level="INFO">Slept 4 seconds.</msg>
+<arg>4s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:26:44.857292" elapsed="4.000542"/>
+</kw>
+<arg>${ADMIN_EMAIL}</arg>
+<arg>${ADMIN_PASSWORD}</arg>
+<status status="PASS" start="2026-05-08T21:26:42.673735" elapsed="6.184099"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:48.858351" level="INFO">Opening url 'http://localhost:5173/admin/dashboard'</msg>
+<arg>${FRONTEND_URL}/admin/dashboard</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:26:48.858351" elapsed="0.031029"/>
+</kw>
+<kw name="Wait Until Page Contains" owner="SeleniumLibrary">
+<arg>Admin Dashboard</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until ``text`` appears on the current page.</doc>
+<status status="PASS" start="2026-05-08T21:26:48.889885" elapsed="0.008529"/>
+</kw>
+<kw name="Wait Until Page Contains Element" owner="SeleniumLibrary">
+<arg>css=.card</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until the element ``locator`` appears on the current page.</doc>
+<status status="PASS" start="2026-05-08T21:26:48.899415" elapsed="1.069327"/>
+</kw>
+<kw name="Page Should Contain" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:49.977906" level="INFO">Current page contains text 'Admin Dashboard'.</msg>
+<arg>Admin Dashboard</arg>
+<doc>Verifies that current page contains ``text``.</doc>
+<status status="PASS" start="2026-05-08T21:26:49.968742" elapsed="0.009164"/>
+</kw>
+<doc>Admin dashboard shows events waiting for approval</doc>
+<tag>admin</tag>
+<tag>happy_path</tag>
+<tag>ui</tag>
+<status status="PASS" start="2026-05-08T21:26:42.673735" elapsed="7.304710"/>
+</test>
+<test id="s1-s1-t16" name="TC56 - Admin Can Approve Event From Dashboard" line="200">
+<kw name="Login As">
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:49.979448" level="INFO">Executing JavaScript:
+window.localStorage.clear()
+Without any arguments.</msg>
+<arg>window.localStorage.clear()</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-05-08T21:26:49.979448" elapsed="0.002000"/>
+</kw>
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:49.982448" level="INFO">Executing JavaScript:
+window.sessionStorage.clear()
+Without any arguments.</msg>
+<arg>window.sessionStorage.clear()</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-05-08T21:26:49.981448" elapsed="0.002706"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:49.984154" level="INFO">Opening url 'http://localhost:5173/login'</msg>
+<arg>${FRONTEND_URL}/login</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:26:49.984154" elapsed="0.029838"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:26:52.015519" level="INFO">Slept 2 seconds.</msg>
+<arg>2s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:26:50.014996" elapsed="2.000523"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>css=input[type="email"]</arg>
+<arg>timeout=15s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:26:52.015519" elapsed="0.009607"/>
+</kw>
+<kw name="Clear Element Text" owner="SeleniumLibrary">
+<arg>css=input[type="email"]</arg>
+<doc>Clears the value of the text-input-element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:52.025126" elapsed="0.013388"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:52.038514" level="INFO">Typing text 'aniket.naik.anil@gmail.com' into text field 'css=input[type="email"]'.</msg>
+<arg>css=input[type="email"]</arg>
+<arg>${email}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:52.038514" elapsed="0.035318"/>
+</kw>
+<kw name="Clear Element Text" owner="SeleniumLibrary">
+<arg>css=input[type="password"]</arg>
+<doc>Clears the value of the text-input-element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:52.073832" elapsed="0.017004"/>
+</kw>
+<kw name="Input Password" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:52.092347" level="INFO">Typing password into text field 'css=input[type="password"]'.</msg>
+<msg time="2026-05-08T21:26:52.110197" level="INFO">Temporally setting log level to: NONE</msg>
+<arg>css=input[type="password"]</arg>
+<arg>${password}</arg>
+<doc>Types the given password into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:52.092347" elapsed="0.041659"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:26:52.135527" elapsed="0.007695"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:52.143222" level="INFO">Clicking element 'xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]'.</msg>
+<arg>xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:26:52.143222" elapsed="0.027738"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:26:56.171577" level="INFO">Slept 4 seconds.</msg>
+<arg>4s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:26:52.170960" elapsed="4.000617"/>
+</kw>
+<arg>${ADMIN_EMAIL}</arg>
+<arg>${ADMIN_PASSWORD}</arg>
+<status status="PASS" start="2026-05-08T21:26:49.978445" elapsed="6.193132"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:26:56.171577" level="INFO">Opening url 'http://localhost:5173/admin/events/pending'</msg>
+<arg>${FRONTEND_URL}/admin/events/pending</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:26:56.171577" elapsed="0.034587"/>
+</kw>
+<kw name="Wait Until Page Contains" owner="SeleniumLibrary">
+<arg>Pending Events</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until ``text`` appears on the current page.</doc>
+<status status="PASS" start="2026-05-08T21:26:56.206164" elapsed="0.007014"/>
+</kw>
+<kw name="Run Keyword And Return Status" owner="BuiltIn">
+<kw name="Wait Until Page Contains Element" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:27:03.100234" level="INFO" html="true">&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td colspan="3"&gt;&lt;a href="selenium-screenshot-16.png"&gt;&lt;img src="selenium-screenshot-16.png" width="800px"&gt;&lt;/a&gt;</msg>
+<msg time="2026-05-08T21:27:03.100890" level="FAIL">Element 'xpath=//button[contains(text(), 'Approve')]' did not appear in 5 seconds.</msg>
+<arg>xpath=//button[contains(text(), 'Approve')]</arg>
+<arg>timeout=5s</arg>
+<doc>Waits until the element ``locator`` appears on the current page.</doc>
+<status status="FAIL" start="2026-05-08T21:26:56.213681" elapsed="6.887866">Element 'xpath=//button[contains(text(), 'Approve')]' did not appear in 5 seconds.</status>
+</kw>
+<msg time="2026-05-08T21:27:03.101547" level="INFO">${approve_visible} = False</msg>
+<var>${approve_visible}</var>
+<arg>Wait Until Page Contains Element</arg>
+<arg>xpath=//button[contains(text(), 'Approve')]</arg>
+<arg>timeout=5s</arg>
+<doc>Runs the specified keyword and returns the status as a Boolean value.</doc>
+<status status="PASS" start="2026-05-08T21:26:56.213681" elapsed="6.887866"/>
+</kw>
+<kw name="Skip If" owner="BuiltIn">
+<msg time="2026-05-08T21:27:03.102092" level="SKIP">No pending events to approve</msg>
+<arg>not ${approve_visible}</arg>
+<arg>No pending events to approve</arg>
+<doc>Skips the rest of the current test if the ``condition`` is True.</doc>
+<status status="SKIP" start="2026-05-08T21:27:03.102092" elapsed="0.000000">No pending events to approve</status>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<arg>xpath=//button[contains(text(), 'Approve')]</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="NOT RUN" start="2026-05-08T21:27:03.102602" elapsed="0.000000"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<arg>2s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="NOT RUN" start="2026-05-08T21:27:03.102602" elapsed="0.000000"/>
+</kw>
+<kw name="Page Should Contain" owner="SeleniumLibrary">
+<arg>Pending Events</arg>
+<doc>Verifies that current page contains ``text``.</doc>
+<status status="NOT RUN" start="2026-05-08T21:27:03.102602" elapsed="0.000510"/>
+</kw>
+<doc>Admin can approve a pending event through the UI</doc>
+<tag>admin</tag>
+<tag>happy_path</tag>
+<tag>ui</tag>
+<status status="SKIP" start="2026-05-08T21:26:49.978445" elapsed="13.124667">No pending events to approve</status>
+</test>
+<test id="s1-s1-t17" name="TC57 - Organizer Route Blocked For Attendee" line="213">
+<kw name="Login As">
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:27:03.103648" level="INFO">Executing JavaScript:
+window.localStorage.clear()
+Without any arguments.</msg>
+<arg>window.localStorage.clear()</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-05-08T21:27:03.103648" elapsed="0.004045"/>
+</kw>
+<kw name="Execute Javascript" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:27:03.107693" level="INFO">Executing JavaScript:
+window.sessionStorage.clear()
+Without any arguments.</msg>
+<arg>window.sessionStorage.clear()</arg>
+<doc>Executes the given JavaScript code with possible arguments.</doc>
+<status status="PASS" start="2026-05-08T21:27:03.107693" elapsed="0.003605"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:27:03.111298" level="INFO">Opening url 'http://localhost:5173/login'</msg>
+<arg>${FRONTEND_URL}/login</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:27:03.111298" elapsed="0.029749"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:27:05.142304" level="INFO">Slept 2 seconds.</msg>
+<arg>2s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:27:03.141047" elapsed="2.001257"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>css=input[type="email"]</arg>
+<arg>timeout=15s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:27:05.142304" elapsed="0.008395"/>
+</kw>
+<kw name="Clear Element Text" owner="SeleniumLibrary">
+<arg>css=input[type="email"]</arg>
+<doc>Clears the value of the text-input-element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:27:05.150699" elapsed="0.011672"/>
+</kw>
+<kw name="Input Text" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:27:05.162371" level="INFO">Typing text 'attendee1@eventnest.com' into text field 'css=input[type="email"]'.</msg>
+<arg>css=input[type="email"]</arg>
+<arg>${email}</arg>
+<doc>Types the given ``text`` into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:27:05.162371" elapsed="0.033556"/>
+</kw>
+<kw name="Clear Element Text" owner="SeleniumLibrary">
+<arg>css=input[type="password"]</arg>
+<doc>Clears the value of the text-input-element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:27:05.195927" elapsed="0.015501"/>
+</kw>
+<kw name="Input Password" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:27:05.211428" level="INFO">Typing password into text field 'css=input[type="password"]'.</msg>
+<msg time="2026-05-08T21:27:05.229744" level="INFO">Temporally setting log level to: NONE</msg>
+<arg>css=input[type="password"]</arg>
+<arg>${password}</arg>
+<doc>Types the given password into the text field identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:27:05.211428" elapsed="0.039987"/>
+</kw>
+<kw name="Wait Until Element Is Visible" owner="SeleniumLibrary">
+<arg>xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]</arg>
+<arg>timeout=10s</arg>
+<doc>Waits until the element ``locator`` is visible.</doc>
+<status status="PASS" start="2026-05-08T21:27:05.251415" elapsed="0.006968"/>
+</kw>
+<kw name="Click Element" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:27:05.258383" level="INFO">Clicking element 'xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]'.</msg>
+<arg>xpath=//button[contains(.,'Log in') or contains(.,'Login') or contains(.,'Sign in')]</arg>
+<doc>Click the element identified by ``locator``.</doc>
+<status status="PASS" start="2026-05-08T21:27:05.258383" elapsed="0.027145"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:27:09.287032" level="INFO">Slept 4 seconds.</msg>
+<arg>4s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:27:05.285528" elapsed="4.001504"/>
+</kw>
+<arg>${ATTENDEE_EMAIL}</arg>
+<arg>${ATTENDEE_PASSWORD}</arg>
+<status status="PASS" start="2026-05-08T21:27:03.103648" elapsed="6.183384"/>
+</kw>
+<kw name="Go To" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:27:09.287396" level="INFO">Opening url 'http://localhost:5173/organizer/events'</msg>
+<arg>${FRONTEND_URL}/organizer/events</arg>
+<doc>Navigates the current browser window to the provided ``url``.</doc>
+<status status="PASS" start="2026-05-08T21:27:09.287396" elapsed="0.030419"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-05-08T21:27:11.319447" level="INFO">Slept 2 seconds.</msg>
+<arg>2s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-05-08T21:27:09.318868" elapsed="2.000579"/>
+</kw>
+<kw name="Get Location" owner="SeleniumLibrary">
+<msg time="2026-05-08T21:27:11.323545" level="INFO">${current_url} = http://localhost:5173/</msg>
+<var>${current_url}</var>
+<doc>Returns the current browser window URL.</doc>
+<status status="PASS" start="2026-05-08T21:27:11.319447" elapsed="0.004098"/>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<arg>${current_url}</arg>
+<arg>${FRONTEND_URL}/</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="PASS" start="2026-05-08T21:27:11.323545" elapsed="0.000000"/>
+</kw>
+<doc>Attendee is redirected away from organizer pages</doc>
+<tag>rbac</tag>
+<tag>security</tag>
+<tag>ui</tag>
+<status status="PASS" start="2026-05-08T21:27:03.103648" elapsed="8.220900"/>
+</test>
+<kw name="Close All Browsers" owner="SeleniumLibrary" type="TEARDOWN">
+<doc>Closes all open browsers and resets the browser cache.</doc>
+<status status="PASS" start="2026-05-08T21:27:11.324548" elapsed="2.094274"/>
+</kw>
+<status status="PASS" start="2026-05-08T21:25:38.165033" elapsed="95.253789"/>
+</suite>
+<status status="PASS" start="2026-05-08T21:25:38.147455" elapsed="95.272046"/>
+</suite>
+<statistics>
+<total>
+<stat pass="16" fail="0" skip="1">All Tests</stat>
+</total>
+<tag>
+<stat pass="1" fail="0" skip="1">admin</stat>
+<stat pass="3" fail="0" skip="0">attendee</stat>
+<stat pass="4" fail="0" skip="0">auth</stat>
+<stat pass="1" fail="0" skip="0">calendar</stat>
+<stat pass="1" fail="0" skip="0">error_handling</stat>
+<stat pass="4" fail="0" skip="0">events</stat>
+<stat pass="9" fail="0" skip="1">happy_path</stat>
+<stat pass="1" fail="0" skip="0">map</stat>
+<stat pass="1" fail="0" skip="0">notifications</stat>
+<stat pass="3" fail="0" skip="0">organizer</stat>
+<stat pass="1" fail="0" skip="0">rbac</stat>
+<stat pass="2" fail="0" skip="0">security</stat>
+<stat pass="16" fail="0" skip="1">ui</stat>
+<stat pass="1" fail="0" skip="0">validation</stat>
+</tag>
+<suite>
+<stat name="Ui" id="s1" pass="16" fail="0" skip="1">Ui</stat>
+<stat name="05 Ui Tests" id="s1-s1" pass="16" fail="0" skip="1">Ui.05 Ui Tests</stat>
+</suite>
+</statistics>
+<errors>
+</errors>
+</robot>

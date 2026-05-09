@@ -103,10 +103,12 @@ def send_reminders(event_id):
         # Send email (non-blocking)
         try:
             email_service.send_event_reminder(
-                user_email=reg.user.email,
-                user_name=reg.user.firstName,
-                event_title=event.title,
-                event_date=event.startDate.strftime('%B %d, %Y at %I:%M %p'),
+            user_email=reg.user.email,
+            user_name=reg.user.firstName,
+            event_title=event.title,
+            event_date=event.startDate.strftime('%B %d, %Y at %I:%M %p'),
+            event_location=f"{event.venueName}, {event.city}" if not event.isOnline else "Online Event",
+            ticket_code=f"EVN-{reg.id[:8].upper()}"
             )
         except Exception:
             pass

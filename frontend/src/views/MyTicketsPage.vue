@@ -2,7 +2,6 @@
 import { ref, onMounted } from 'vue'
 import api from '@/services/api'
 import dayjs from 'dayjs'
-import EventImage from '@/components/events/EventImage.vue'
 
 const tickets = ref([])
 const loading = ref(true)
@@ -50,8 +49,9 @@ function calendarUrl(ticket) {
     </div>
     <div v-else class="space-y-4">
       <div v-for="ticket in tickets" :key="ticket.registration_id" class="card p-5 flex flex-col sm:flex-row gap-4">
-        <div class="w-full sm:w-36 h-24 rounded-lg overflow-hidden flex-shrink-0">
-          <EventImage :event="{ ...ticket.event, title: ticket.event.title }" :show-label="false" />
+        <div class="w-full sm:w-32 h-20 rounded-lg bg-gray-100 overflow-hidden flex-shrink-0">
+          <img v-if="ticket.event.image_url" :src="ticket.event.image_url" class="w-full h-full object-cover" />
+          <div v-else class="w-full h-full flex items-center justify-center text-2xl">🎉</div>
         </div>
         <div class="flex-1">
           <RouterLink :to="`/events/${ticket.event.slug}`" class="font-semibold text-gray-900 hover:text-primary-600">

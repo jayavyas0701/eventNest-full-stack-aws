@@ -1,14 +1,63 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useEventsStore } from '@/stores/events'
 
 const eventsStore = useEventsStore()
 const router = useRouter()
 const submitting = ref(false)
-const error = ref('')
 
 const todayMin = new Date().toISOString().slice(0, 16)
+
+const FIELD_LABELS = {
+  title: 'Title',
+  description: 'Description',
+  short_description: 'Short description',
+  start_date: 'Start date',
+  end_date: 'End date',
+  timezone: 'Timezone',
+  category_id: 'Category',
+  venue_name: 'Venue name',
+  venue_address: 'Address',
+  city: 'City',
+  state: 'State',
+  zip_code: 'Zip',
+  capacity: 'Capacity',
+  ticket_type: 'Ticket type',
+  ticket_price: 'Ticket price',
+  image_url: 'Image URL',
+  online_url: 'Online URL',
+  is_online: 'Online event',
+}
+
+function fieldLabel(key) {
+  return FIELD_LABELS[key] || key.replace(/_/g, ' ')
+}
+
+function formatValidationErrors(details) {
+  if (!details || typeof details !== 'object') return null
+  const lines = []
+  for (const [key, msgs] of Object.entries(details)) {
+    const text = Array.isArray(msgs) ? msgs.join(' ') : String(msgs)
+    lines.push(`${fieldLabel(key)}: ${text}`)
+  }
+  return lines.length ? lines : null
+}
+
+function formatSubmitError(err) {
+  const data = err.response?.data
+  if (!data) return err.message || 'Failed to create event'
+  const fromDetails = formatValidationErrors(data.details)
+  if (fromDetails) return fromDetails
+  return data.message || data.error || 'Failed to create event'
+}
+
+/** String for generic errors, or string[] for field validation from API */
+const error = ref('')
+const errorList = computed(() => (Array.isArray(error.value) ? error.value : null))
+const errorText = computed(() =>
+  !Array.isArray(error.value) && error.value ? error.value : ''
+)
 
 const form = ref({
   title: '', description: '', short_description: '',
@@ -30,7 +79,7 @@ async function handleSubmit() {
     await eventsStore.createEvent(payload)
     router.push({ name: 'OrganizerEvents' })
   } catch (err) {
-    error.value = err.response?.data?.message || JSON.stringify(err.response?.data?.details) || 'Failed to create event'
+    error.value = formatSubmitError(err)
   } finally {
     submitting.value = false
   }
@@ -106,7 +155,13 @@ async function handleSubmit() {
         <label class="block text-sm font-medium text-gray-700 mb-1">Image URL</label>
         <input v-model="form.image_url" class="input-field" placeholder="https://..." />
       </div>
-      <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
+      <ul
+        v-if="errorList?.length"
+        class="text-sm text-red-600 list-disc list-inside space-y-1 rounded-lg border border-red-200 bg-red-50 px-4 py-3"
+      >
+        <li v-for="(line, i) in errorList" :key="i">{{ line }}</li>
+      </ul>
+      <p v-else-if="errorText" class="text-sm text-red-600">{{ errorText }}</p>
       <button @click="handleSubmit" :disabled="submitting" class="btn-primary w-full py-3">
         {{ submitting ? 'Creating...' : 'Create Event' }}
       </button>

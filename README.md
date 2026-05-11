@@ -77,7 +77,7 @@ Each team member owns both the backend APIs and frontend UI for their assigned f
 See [docs/diagrams/component-diagram.png](docs/diagrams/Component-Diagram.png)
 
 ### Deployment Diagram
-See [docs/diagrams/deployment-diagram.png](docs/diagrams/Deployment-Diagram.md)
+See [docs/diagrams/deployment-diagram.png](docs/diagrams/Deployment-Diagram.png)
 
 
 ---

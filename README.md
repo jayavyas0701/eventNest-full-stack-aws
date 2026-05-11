@@ -22,8 +22,8 @@ Each team member owns both the backend APIs and frontend UI for their assigned f
 | Resource | Link |
 |----------|------|
 | 📓 Project Journal | [docs/journal/](docs/journal/) |
-| 📋 Sprint Backlog & Product Backlog | [Google Sheet Link — TBD](#) |
-| 📊 Burndown Chart | [Google Sheet Link — TBD](#) |
+| 📋 Sprint Backlog & Product Backlog | [Google Sheet Link ](https://docs.google.com/spreadsheets/d/1--UOkCGf3oWUXiCzVE89ovbK6SvnJWKM/edit?usp=sharing&ouid=112596860923378988724&rtpof=true&sd=true) |
+| 📊 Burndown Chart | [Google Sheet Link](https://docs.google.com/spreadsheets/d/1K8uz5CmcHyHCxDsper3Is13CrSwZvooA/edit?usp=sharing&ouid=112596860923378988724&rtpof=true&sd=true) |
 | 🎨 UI Wireframes | [docs/wireframes/](docs/wireframes/) |
 | 🏗️ Architecture Diagrams | [docs/diagrams/](docs/diagrams/) |
 
@@ -71,22 +71,11 @@ Each team member owns both the backend APIs and frontend UI for their assigned f
 ## Architecture Overview
 
 ### Component Diagram
-See [docs/diagrams/component-diagram.md](docs/diagrams/component-diagram.md)
+See [docs/diagrams/component-diagram.md](docs/diagrams/Component-Diagram.png)
 
 ### Deployment Diagram
-See [docs/diagrams/deployment-diagram.md](docs/diagrams/deployment-diagram.md)
+See [docs/diagrams/deployment-diagram.md](docs/diagrams/Deployment-Diagram.md)
 
-```
-┌─────────────┐     ┌──────────────┐     ┌──────────────────┐
-│   Vue.js    │────▶│  AWS ALB     │────▶│  EC2 Auto Scale  │
-│   (S3/CF)   │     │  (HTTPS)     │     │  Flask API       │
-└─────────────┘     └──────────────┘     └───────┬──────────┘
-                                                  │
-                                          ┌───────▼──────────┐
-                                          │  AWS RDS         │
-                                          │  PostgreSQL 15   │
-                                          └──────────────────┘
-```
 
 ---
 

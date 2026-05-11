@@ -1,6 +1,11 @@
 #!/bin/bash
 set -e
 
+# Load environment variables from .env if it exists
+if [ -f /app/.env ]; then
+    export $(grep -v '^#' /app/.env | xargs)
+fi
+
 echo "================================================"
 echo "  EventNest Backend — Starting up"
 echo "================================================"

@@ -1,9 +1,16 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useEventsStore } from '@/stores/events'
+import { useAuthStore } from '@/stores/auth'
 import EventCard from '@/components/events/EventCard.vue'
 
 const eventsStore = useEventsStore()
+const auth = useAuthStore()
+
+/** Match navbar: organizers go to create flow; guests go to sign up (signup sends logged-in users home). */
+const createEventTarget = computed(() =>
+  auth.isOrganizer ? '/organizer/events/create' : '/signup'
+)
 const featuredEvents = ref([])
 const categories = ref([])
 
@@ -60,7 +67,7 @@ onMounted(async () => {
               Browse Events
             </RouterLink>
             <RouterLink
-              to="/signup"
+              :to="createEventTarget"
               class="btn border-2 border-white/40 text-white hover:bg-white/10 backdrop-blur-[2px] px-8 py-3"
             >
               Create an Event

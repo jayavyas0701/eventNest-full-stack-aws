@@ -54,8 +54,37 @@ jobs:
 
       - name: Trigger ASG instance refresh
         run: |
+          set -euo pipefail
+          ASG="${PROJECT}-asg"
+
+          refresh_status() {
+            local raw
+            raw=$(aws autoscaling describe-instance-refreshes \
+              --auto-scaling-group-name "$ASG" \
+              --max-records 1 \
+              --query 'InstanceRefreshes[0].Status' --output text 2>/dev/null || true)
+            raw=$(echo "$raw" | head -1 | tr -d '\r')
+            [ "$raw" = "None" ] && raw=""
+            echo "$raw"
+          }
+
+          STATUS=$(refresh_status)
+          if [ "$STATUS" = "InProgress" ] || [ "$STATUS" = "Pending" ]; then
+            echo "Instance refresh already $STATUS — cancelling so this deploy can start a new one (latest image is already in ECR)."
+            aws autoscaling cancel-instance-refresh --auto-scaling-group-name "$ASG"
+            for i in $(seq 1 36); do
+              sleep 10
+              STATUS=$(refresh_status)
+              if [ "$STATUS" != "InProgress" ] && [ "$STATUS" != "Pending" ]; then
+                echo "Prior refresh cleared (status: ${STATUS:-<none>})"
+                break
+              fi
+              echo "Waiting for prior refresh to finish cancelling ($i/36): $STATUS"
+            done
+          fi
+
           REFRESH_ID=$(aws autoscaling start-instance-refresh \
-            --auto-scaling-group-name "${PROJECT}-asg" \
+            --auto-scaling-group-name "$ASG" \
             --preferences '{"MinHealthyPercentage":50,"InstanceWarmup":120}' \
             --query InstanceRefreshId --output text)
           echo "Refresh ID: $REFRESH_ID"

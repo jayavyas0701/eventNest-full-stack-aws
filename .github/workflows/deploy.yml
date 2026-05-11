@@ -39,6 +39,15 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      - name: Create backend .env file
+        run: |
+          cat > backend/.env << EOF
+          FLASK_ENV=production
+          SENDGRID_API_KEY=${{ secrets.SENDGRID_API_KEY }}
+          SENDGRID_FROM_EMAIL=${{ secrets.SENDGRID_FROM_EMAIL }}
+          FRONTEND_URL=https://d2yuk09xclbb3s.cloudfront.net
+          EOF
+
       - name: Build & push Docker image
         env:
           REGISTRY: ${{ steps.ecr.outputs.registry }}

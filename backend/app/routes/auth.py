@@ -23,22 +23,36 @@ def signup(data):
 
     # Check if email already exists
     existing = run_async(db.user.find_unique(where={"email": data["email"]}))
-    if existing:
+    if existing and existing.isActive:
         return jsonify({"error": "Conflict", "message": "Email already registered"}), 409
 
-    # Hash password
     pw_hash = bcrypt.hashpw(data["password"].encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
-    user = run_async(db.user.create(data={
-        "email": data["email"],
-        "passwordHash": pw_hash,
-        "firstName": data["first_name"],
-        "lastName": data["last_name"],
-        "role": data.get("role", "ATTENDEE"),
-    }))
+    if existing:
+        # Same email but deactivated — reactivate and apply new signup details / password
+        user = run_async(db.user.update(
+            where={"id": existing.id},
+            data={
+                "passwordHash": pw_hash,
+                "firstName": data["first_name"],
+                "lastName": data["last_name"],
+                "role": data.get("role", "ATTENDEE"),
+                "isActive": True,
+            },
+        ))
+        message = "Account reactivated successfully"
+    else:
+        user = run_async(db.user.create(data={
+            "email": data["email"],
+            "passwordHash": pw_hash,
+            "firstName": data["first_name"],
+            "lastName": data["last_name"],
+            "role": data.get("role", "ATTENDEE"),
+        }))
+        message = "User created successfully"
 
     return jsonify({
-        "message": "User created successfully",
+        "message": message,
         "user": {
             "id": user.id,
             "email": user.email,

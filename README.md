@@ -80,10 +80,10 @@ See [docs/diagrams/AWS_Architecure.png](docs/diagrams/AWS_Architecture.png)
 See [docs/diagrams/CICD_Pipeline.png](docs/diagrams/CICD_Pipeline.png)
 
 ### Component Diagram
-See [docs/diagrams/component-diagram.png](docs/diagrams/Component-Diagram.png)
+See [docs/diagrams/Component-Diagram.png](docs/diagrams/Component-Diagram.png)
 
 ### Deployment Diagram
-See [docs/diagrams/deployment-diagram.png](docs/diagrams/Deployment-Diagram.png)
+See [docs/diagrams/Deployment-Diagram.png](docs/diagrams/Deployment-Diagram.png)
 
 
 ---

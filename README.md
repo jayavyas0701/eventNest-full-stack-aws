@@ -73,6 +73,12 @@ Each team member owns both the backend APIs and frontend UI for their assigned f
 
 ## Architecture Overview
 
+### AWS Architecure Diagram
+See [docs/diagrams/AWS_Architecure.png](docs/diagrams/AWS_Architecure.png)
+
+### CICD Pipeline Diagram
+See [docs/diagrams/CICD_Pipeline.png](docs/diagrams/CICD_Pipeline.png)
+
 ### Component Diagram
 See [docs/diagrams/component-diagram.png](docs/diagrams/Component-Diagram.png)
 

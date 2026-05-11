@@ -88,19 +88,49 @@ jobs:
             echo "$raw"
           }
 
-          STATUS=$(refresh_status)
-          if [ "$STATUS" = "InProgress" ] || [ "$STATUS" = "Pending" ]; then
-            echo "Instance refresh already $STATUS — cancelling so this deploy can start a new one (latest image is already in ECR)."
-            aws autoscaling cancel-instance-refresh --auto-scaling-group-name "$ASG"
-            for i in $(seq 1 36); do
-              sleep 10
-              STATUS=$(refresh_status)
-              if [ "$STATUS" != "InProgress" ] && [ "$STATUS" != "Pending" ]; then
-                echo "Prior refresh cleared (status: ${STATUS:-<none>})"
+          # StartInstanceRefresh is rejected while status is Pending, InProgress, OR Cancelling.
+          # After cancel-instance-refresh, AWS reports Cancelling until the cancel finishes — must keep waiting.
+          CANCEL_SENT=0
+          for i in $(seq 1 72); do
+            STATUS=$(refresh_status)
+            if [ -z "$STATUS" ]; then
+              echo "No in-flight instance refresh."
+              break
+            fi
+            case "$STATUS" in
+              Successful|Failed|Cancelled)
+                echo "Prior refresh settled with status: $STATUS"
                 break
-              fi
-              echo "Waiting for prior refresh to finish cancelling ($i/36): $STATUS"
-            done
+                ;;
+              Pending|InProgress)
+                if [ "$CANCEL_SENT" -eq 0 ]; then
+                  echo "Instance refresh is $STATUS — cancelling so this deploy can start a new one (image already in ECR)."
+                  aws autoscaling cancel-instance-refresh --auto-scaling-group-name "$ASG" || true
+                  CANCEL_SENT=1
+                fi
+                echo "Waiting ($i/72): $STATUS"
+                sleep 10
+                ;;
+              Cancelling)
+                echo "Waiting for cancel to finish ($i/72)..."
+                sleep 10
+                ;;
+              *)
+                echo "Waiting on instance refresh status '$STATUS' ($i/72)..."
+                sleep 10
+                ;;
+            esac
+          done
+
+          STATUS=$(refresh_status)
+          if [ -n "$STATUS" ]; then
+            case "$STATUS" in
+              Successful|Failed|Cancelled) ;;
+              *)
+                echo "ERROR: Timed out or refresh still blocking StartInstanceRefresh (status: $STATUS). Re-run workflow in a few minutes or cancel the refresh in EC2 console."
+                exit 1
+                ;;
+            esac
           fi
 
           REFRESH_ID=$(aws autoscaling start-instance-refresh \

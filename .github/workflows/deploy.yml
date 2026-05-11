@@ -42,10 +42,14 @@ jobs:
       - name: Build & push Docker image
         env:
           REGISTRY: ${{ steps.ecr.outputs.registry }}
+          SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
+          SENDGRID_FROM_EMAIL: ${{ secrets.SENDGRID_FROM_EMAIL }}
         run: |
           IMAGE="$REGISTRY/${PROJECT}-backend"
           docker buildx build \
             --platform linux/amd64 \
+            --build-arg SENDGRID_API_KEY="$SENDGRID_API_KEY" \
+            --build-arg SENDGRID_FROM_EMAIL="$SENDGRID_FROM_EMAIL" \
             --tag "$IMAGE:latest" \
             --tag "$IMAGE:${{ github.sha }}" \
             --push \

@@ -22,11 +22,12 @@ Each team member owns both the backend APIs and frontend UI for their assigned f
 | Resource | Link |
 |----------|------|
 | Live Link of the Project | [Project Link](https://d2yuk09xclbb3s.cloudfront.net/) |
-| 📓 Project Journal | [docs/journal/](docs/journal/) |
-| 📋 Sprint Backlog & Product Backlog | [Google Sheet Link ](https://docs.google.com/spreadsheets/d/1--UOkCGf3oWUXiCzVE89ovbK6SvnJWKM/edit?usp=sharing&ouid=112596860923378988724&rtpof=true&sd=true) |
-| 📊 Burndown Chart | [Google Sheet Link](https://docs.google.com/spreadsheets/d/1K8uz5CmcHyHCxDsper3Is13CrSwZvooA/edit?usp=sharing&ouid=112596860923378988724&rtpof=true&sd=true) |
-| 🎨 UI Wireframes | [docs/wireframes/](docs/wireframes/) |
-| 🏗️ Architecture Diagrams | [docs/diagrams/](docs/diagrams/) |
+| Project Journal (Scrum Reports) | [docs/journal/](docs/journal/scrum_reports.md) |
+| Sprint Backlog & Product Backlog | [Google Sheet Link ](https://docs.google.com/spreadsheets/d/1--UOkCGf3oWUXiCzVE89ovbK6SvnJWKM/edit?usp=sharing&ouid=112596860923378988724&rtpof=true&sd=true) |
+| Burndown Chart | [Google Sheet Link](https://docs.google.com/spreadsheets/d/1K8uz5CmcHyHCxDsper3Is13CrSwZvooA/edit?usp=sharing&ouid=112596860923378988724&rtpof=true&sd=true) |
+| UI Wireframes | [docs/wireframes/](docs/wireframes/) |
+| Architecture Diagrams | [docs/diagrams/](docs/diagrams/) |
+| Task Board | [Link to Taskboard ](https://www.notion.so/35c1f4585d728019924fd3d79510e7ff?v=35c1f4585d72808c8f02000c44cfc307&source=copy_link) |
 
 
 ---

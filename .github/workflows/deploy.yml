@@ -48,6 +48,13 @@ jobs:
           FRONTEND_URL=https://d2yuk09xclbb3s.cloudfront.net
           EOF
 
+      - name: Verify .env file created
+        run: |
+          echo "=== .env file contents (keys only, no values) ==="
+          grep -o '^[^=]*' backend/.env || echo "File not found"
+          echo "=== File exists check ==="
+          ls -la backend/.env || echo "File missing"
+
       - name: Build & push Docker image
         env:
           REGISTRY: ${{ steps.ecr.outputs.registry }}

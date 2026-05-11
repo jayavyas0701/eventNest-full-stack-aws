@@ -74,10 +74,10 @@ Each team member owns both the backend APIs and frontend UI for their assigned f
 ## Architecture Overview
 
 ### Component Diagram
-See [docs/diagrams/component-diagram.md](docs/diagrams/Component-Diagram.png)
+See [docs/diagrams/component-diagram.png](docs/diagrams/Component-Diagram.png)
 
 ### Deployment Diagram
-See [docs/diagrams/deployment-diagram.md](docs/diagrams/Deployment-Diagram.md)
+See [docs/diagrams/deployment-diagram.png](docs/diagrams/Deployment-Diagram.md)
 
 
 ---
@@ -153,7 +153,7 @@ Backend runs on `http://localhost:5000`, Frontend on `http://localhost:5173`.
 
 We follow **Communication** and **Feedback** as our two selected XP core values.
 
-See detailed summary: [docs/journal/xp-values.md](docs/journal/xp-values.md)
+See detailed summary: [docs/journal/xp_core_values.md](docs/journal/xp_core_values.md)
 
 ---
 

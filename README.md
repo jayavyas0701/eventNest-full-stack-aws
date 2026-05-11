@@ -11,7 +11,7 @@
 |--------|-------------------|-------------------|
 | Jaya Vyas - 019144463 | **Auth, Admin, Ticketing & Deployment** | Signup/login APIs and UI, JWT authentication, RBAC for Attendee/Organizer/Admin, protected routes by role, admin event approval/rejection workflow, ticket registration flow, secure API validation, AWS deployment (ALB + ASG + RDS), CI/CD pipeline, deployment diagram, README deployment section |
 | Abhishek Darji - 019113471| **Event Management, Discovery, Maps** | Organizer event creation/edit/delete, public event browsing, event search/filter/category APIs and UI, event detail pages, location fields, map integration, component diagram contribution |
-| Aniket Naik -  | **RSVP, Attendee Management, Notifications, Calendar & Scrum Artifacts** | RSVP tracking, organizer attendee management, My Tickets support, confirmation/reminder notifications, Google Calendar integration, project journal, XP values, sprint backlog, task board, burndown chart |
+| Aniket Naik - 019107114 | **RSVP, Attendee Management, Notifications, Calendar & Scrum Artifacts** | RSVP tracking, organizer attendee management, My Tickets support, confirmation/reminder notifications, Google Calendar integration, project journal, XP values, sprint backlog, task board, burndown chart |
 
 Each team member owns both the backend APIs and frontend UI for their assigned feature area, plus related mock data, validation, README updates, and demo preparation.
 

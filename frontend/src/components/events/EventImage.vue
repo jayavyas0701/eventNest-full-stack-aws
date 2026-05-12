@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 const props = defineProps({
   event: { type: Object, required: true },
@@ -7,8 +7,29 @@ const props = defineProps({
   showLabel: { type: Boolean, default: true },
 })
 
-// Tailwind gradient + icon glyph keyed by category slug.
-// Glyphs are unicode symbols so we don't need an icon library.
+/** When organizers leave image empty, use a curated stock photo per category (Unsplash). */
+const CATEGORY_PHOTO = {
+  technology:
+    'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=85',
+  music:
+    'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=1200&q=85',
+  business:
+    'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=85',
+  'sports-fitness':
+    'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=1200&q=85',
+  'food-drink':
+    'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1200&q=85',
+  'arts-culture':
+    'https://images.unsplash.com/photo-1533929736458-ca588d460046?auto=format&fit=crop&w=1200&q=85',
+  education:
+    'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=85',
+  community:
+    'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=85',
+  default:
+    'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=85',
+}
+
+// Tailwind gradient fallback if photo URL fails to load.
 const CATEGORY_STYLE = {
   technology:      { from: 'from-indigo-500',  to: 'to-violet-700',  glyph: '⌘' },
   music:           { from: 'from-pink-500',    to: 'to-rose-700',    glyph: '♪' },
@@ -20,6 +41,21 @@ const CATEGORY_STYLE = {
   community:       { from: 'from-teal-500',    to: 'to-cyan-700',    glyph: '❋' },
   default:         { from: 'from-primary-600', to: 'to-primary-800', glyph: '✦' },
 }
+
+const imageFailed = ref(false)
+watch(
+  () => [props.event?.id, props.event?.image_url, props.event?.category?.slug],
+  () => {
+    imageFailed.value = false
+  },
+)
+
+const photoSrc = computed(() => {
+  if (imageFailed.value) return null
+  if (props.event?.image_url) return props.event.image_url
+  const slug = props.event?.category?.slug
+  return CATEGORY_PHOTO[slug] || CATEGORY_PHOTO.default
+})
 
 const style = computed(() => {
   const slug = props.event?.category?.slug
@@ -36,16 +72,16 @@ const initials = computed(() => {
 
 <template>
   <div :class="['relative overflow-hidden bg-gray-100', rounded]">
-    <!-- Real image -->
     <img
-      v-if="event.image_url"
-      :src="event.image_url"
+      v-if="photoSrc"
+      :src="photoSrc"
       :alt="event.title"
       loading="lazy"
       class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+      @error="imageFailed = true"
     />
 
-    <!-- Classy fallback -->
+    <!-- Gradient fallback: explicit image only, or stock photo failed -->
     <div
       v-else
       :class="['w-full h-full bg-gradient-to-br', style.from, style.to, 'relative']"
